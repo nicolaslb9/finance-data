@@ -4330,7 +4330,7 @@
           "id": 43,
           "name": "Allowance Nicolas",
           "type": "wants",
-          "budget": 300
+          "budget": 250
         },
         {
           "id": 44,
@@ -4522,8 +4522,8 @@
         "id": 50,
         "linkId": 50,
         "name": "Emergency Savings",
-        "amount": 10959,
-        "startingBalance": 7559
+        "amount": 10950,
+        "startingBalance": 7550
       },
       {
         "id": 51,
