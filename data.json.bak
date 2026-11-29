@@ -4306,7 +4306,7 @@
           "id": 3066,
           "name": "College",
           "type": "savings",
-          "budget": 100
+          "budget": 50
         },
         {
           "id": 60,
@@ -4336,7 +4336,7 @@
           "id": 44,
           "name": "Allowance Juliana",
           "type": "wants",
-          "budget": 400
+          "budget": 300
         },
         {
           "id": 3426,
