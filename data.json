@@ -4583,8 +4583,8 @@
       {
         "id": 1000,
         "name": "Acumulado Carro",
-        "amount": 13499,
-        "startingBalance": 13499
+        "amount": 0,
+        "startingBalance": 0
       }
     ],
     "goals": [
