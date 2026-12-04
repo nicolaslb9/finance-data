@@ -4355,9 +4355,9 @@
         {
           "id": 3799,
           "date": "2026-12-04",
-          "cat": 20,
+          "cat": 1006,
           "desc": "",
-          "amount": 0
+          "amount": 50
         },
         {
           "id": 3797,
@@ -4641,7 +4641,7 @@
         "id": 1006,
         "linkId": 1006,
         "name": "Brasil 2027",
-        "amount": 0,
+        "amount": 50,
         "startingBalance": -600
       },
       {
