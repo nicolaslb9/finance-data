@@ -4353,11 +4353,18 @@
       ],
       "transactions": [
         {
+          "id": 3788,
+          "date": "2026-12-04",
+          "cat": 20,
+          "desc": "",
+          "amount": 0
+        },
+        {
           "id": 3786,
           "date": "2026-12-04",
           "cat": 60,
           "desc": "health - remedio nicolas",
-          "amount": 0
+          "amount": 9.54
         },
         {
           "id": 3784,
