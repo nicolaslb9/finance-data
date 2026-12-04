@@ -4353,10 +4353,17 @@
       ],
       "transactions": [
         {
+          "id": 3784,
+          "date": "2026-12-04",
+          "cat": 20,
+          "desc": "",
+          "amount": 0
+        },
+        {
           "id": 3782,
           "date": "2026-12-04",
           "cat": 42,
-          "desc": "",
+          "desc": "apple ",
           "amount": 4.47
         },
         {
