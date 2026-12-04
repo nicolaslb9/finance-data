@@ -4355,9 +4355,9 @@
         {
           "id": 3795,
           "date": "2026-12-04",
-          "cat": 20,
+          "cat": 52,
           "desc": "",
-          "amount": 0
+          "amount": 100
         },
         {
           "id": 3792,
@@ -4648,7 +4648,7 @@
         "id": 52,
         "linkId": 52,
         "name": "TFSA",
-        "amount": 5530,
+        "amount": 5630,
         "startingBalance": 3930
       },
       {
