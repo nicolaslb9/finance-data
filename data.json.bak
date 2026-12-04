@@ -4353,11 +4353,18 @@
       ],
       "transactions": [
         {
+          "id": 3780,
+          "date": "2026-12-04",
+          "cat": 20,
+          "desc": "",
+          "amount": 0
+        },
+        {
           "id": 3778,
           "date": "2026-12-04",
           "cat": 60,
           "desc": "complemento divida do carro",
-          "amount": 0
+          "amount": 20
         },
         {
           "id": 3777,
