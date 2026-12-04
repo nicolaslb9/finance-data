@@ -4353,11 +4353,18 @@
       ],
       "transactions": [
         {
-          "id": 3797,
+          "id": 3799,
           "date": "2026-12-04",
           "cat": 20,
           "desc": "",
           "amount": 0
+        },
+        {
+          "id": 3797,
+          "date": "2026-12-04",
+          "cat": 1002,
+          "desc": "",
+          "amount": 50
         },
         {
           "id": 3795,
@@ -4627,7 +4634,7 @@
         "id": 1002,
         "linkId": 1002,
         "name": "Baby Fund",
-        "amount": 350,
+        "amount": 400,
         "startingBalance": 50
       },
       {
