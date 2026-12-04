@@ -4669,8 +4669,8 @@
         "id": 3066,
         "linkId": 3066,
         "name": "College",
-        "amount": 1050,
-        "startingBalance": 780
+        "amount": 550,
+        "startingBalance": 280
       },
       {
         "id": 52,
