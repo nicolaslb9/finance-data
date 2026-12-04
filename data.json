@@ -4355,9 +4355,9 @@
         {
           "id": 3803,
           "date": "2026-12-04",
-          "cat": 20,
+          "cat": 3066,
           "desc": "",
-          "amount": 0
+          "amount": 50
         },
         {
           "id": 3801,
@@ -4669,7 +4669,7 @@
         "id": 3066,
         "linkId": 3066,
         "name": "College",
-        "amount": 1000,
+        "amount": 1050,
         "startingBalance": 780
       },
       {
