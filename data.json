@@ -4353,11 +4353,18 @@
       ],
       "transactions": [
         {
+          "id": 3803,
+          "date": "2026-12-04",
+          "cat": 20,
+          "desc": "",
+          "amount": 0
+        },
+        {
           "id": 3801,
           "date": "2026-12-04",
           "cat": 1010,
           "desc": "",
-          "amount": 0
+          "amount": 50
         },
         {
           "id": 3799,
@@ -4655,7 +4662,7 @@
         "id": 1010,
         "linkId": 1010,
         "name": "Earlobe + Dental",
-        "amount": 550,
+        "amount": 600,
         "startingBalance": 50
       },
       {
