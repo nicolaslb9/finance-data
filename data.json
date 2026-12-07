@@ -4353,10 +4353,17 @@
       ],
       "transactions": [
         {
+          "id": 3830,
+          "date": "2026-12-07",
+          "cat": 20,
+          "desc": "",
+          "amount": 0
+        },
+        {
           "id": 3828,
           "date": "2026-12-07",
           "cat": 40,
-          "desc": "",
+          "desc": "pizza",
           "amount": 25.65
         },
         {
