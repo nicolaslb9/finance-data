@@ -4353,11 +4353,18 @@
       ],
       "transactions": [
         {
+          "id": 3814,
+          "date": "2026-12-07",
+          "cat": 20,
+          "desc": "",
+          "amount": 0
+        },
+        {
           "id": 3812,
           "date": "2026-12-07",
           "cat": 60,
           "desc": "velas da casa",
-          "amount": 0
+          "amount": 24.53
         },
         {
           "id": 3810,
