@@ -4353,11 +4353,18 @@
       ],
       "transactions": [
         {
+          "id": 3812,
+          "date": "2026-12-07",
+          "cat": 20,
+          "desc": "",
+          "amount": 0
+        },
+        {
           "id": 3810,
           "date": "2026-12-07",
           "cat": 30,
           "desc": "t&t supermercado padaria",
-          "amount": 0
+          "amount": 12.02
         },
         {
           "id": 3808,
