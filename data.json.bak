@@ -4655,8 +4655,8 @@
         "id": 1006,
         "linkId": 1006,
         "name": "Brasil 2027",
-        "amount": 50,
-        "startingBalance": -600
+        "amount": 500,
+        "startingBalance": -150
       },
       {
         "id": 1010,
@@ -4683,8 +4683,8 @@
         "id": 900,
         "linkId": null,
         "name": "Canada Life RRP (Juliana)",
-        "amount": 7447,
-        "startingBalance": 7447
+        "amount": 8423,
+        "startingBalance": 8423
       },
       {
         "id": 1011,
