@@ -4353,11 +4353,18 @@
       ],
       "transactions": [
         {
+          "id": 3842,
+          "date": "2026-12-14",
+          "cat": 20,
+          "desc": "",
+          "amount": 0
+        },
+        {
           "id": 3840,
           "date": "2026-12-14",
           "cat": 60,
           "desc": "ferro juliana",
-          "amount": 0
+          "amount": 16.26
         },
         {
           "id": 3838,
