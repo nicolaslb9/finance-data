@@ -4353,11 +4353,18 @@
       ],
       "transactions": [
         {
+          "id": 3834,
+          "date": "2026-12-14",
+          "cat": 20,
+          "desc": "",
+          "amount": 0
+        },
+        {
           "id": 3832,
           "date": "2026-12-14",
           "cat": 30,
           "desc": "safeway",
-          "amount": 0
+          "amount": 36.01
         },
         {
           "id": 3831,
