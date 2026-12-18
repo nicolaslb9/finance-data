@@ -4353,11 +4353,18 @@
       ],
       "transactions": [
         {
+          "id": 3858,
+          "date": "2026-12-18",
+          "cat": 20,
+          "desc": "",
+          "amount": 0
+        },
+        {
           "id": 3856,
           "date": "2026-12-18",
           "cat": 30,
           "desc": "panenote",
-          "amount": 0
+          "amount": 25.99
         },
         {
           "id": 3854,
