@@ -4353,10 +4353,17 @@
       ],
       "transactions": [
         {
+          "id": 3860,
+          "date": "2026-12-18",
+          "cat": 20,
+          "desc": "",
+          "amount": 0
+        },
+        {
           "id": 3858,
           "date": "2026-12-18",
           "cat": 40,
-          "desc": "",
+          "desc": "sushi",
           "amount": 49.63
         },
         {
