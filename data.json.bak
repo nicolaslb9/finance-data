@@ -4353,6 +4353,13 @@
       ],
       "transactions": [
         {
+          "id": 3894,
+          "date": "2026-12-23",
+          "cat": 42,
+          "desc": "NETFLIX",
+          "amount": 8.95
+        },
+        {
           "id": 3892,
           "date": "2026-12-23",
           "cat": 60,
@@ -4363,7 +4370,7 @@
           "id": 3890,
           "date": "2026-12-23",
           "cat": 42,
-          "desc": "",
+          "desc": "APPLE SUBSCRIPTIONS",
           "amount": 14.55
         },
         {
