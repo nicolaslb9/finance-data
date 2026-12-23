@@ -4353,11 +4353,18 @@
       ],
       "transactions": [
         {
+          "id": 3898,
+          "date": "2026-12-23",
+          "cat": 20,
+          "desc": "",
+          "amount": 0
+        },
+        {
           "id": 3896,
           "date": "2026-12-23",
           "cat": 30,
           "desc": "costco",
-          "amount": 0
+          "amount": 60.24
         },
         {
           "id": 3894,
