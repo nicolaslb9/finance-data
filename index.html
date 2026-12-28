@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap" rel="stylesheet">
 <script src="/finance-data/chart.umd.js"></script>
-<link rel="stylesheet" href="/finance-data/styles.css?v=2026-12-v95">
+<link rel="stylesheet" href="/finance-data/styles.css?v=2026-12-v96">
 
 </head>
 <body>
@@ -225,6 +225,16 @@
       <button class="btn btn-primary" onclick="addTx()">+ Adicionar gasto</button>
     </div>
   </div>
+  <div class="grid2" style="margin-bottom:16px">
+    <div class="card">
+      <div class="card-header"><h3>Gastos no mês</h3></div>
+      <div class="chart-wrap tx-chart"><canvas id="chart-tx-timeline"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>Top categorias</h3></div>
+      <div id="top-cats"></div>
+    </div>
+  </div>
   <div class="card">
     <div class="card-header"><h3>Lista de gastos</h3><span class="sub" id="tx-count"></span></div>
     <div style="padding:0 16px 12px">
@@ -234,16 +244,6 @@
     </div>
     <div class="tx-tbl" style="padding:0 16px 8px">
       <div id="tx-list"></div>
-    </div>
-  </div>
-  <div class="grid2" style="margin-top:16px">
-    <div class="card">
-      <div class="card-header"><h3>Gastos no mês</h3></div>
-      <div class="chart-wrap" style="height:160px"><canvas id="chart-tx-timeline"></canvas></div>
-    </div>
-    <div class="card">
-      <div class="card-header"><h3>Top categorias</h3></div>
-      <div id="top-cats"></div>
     </div>
   </div>
 </div>
@@ -343,14 +343,14 @@
 
 <button type="button" id="mobile-fab" onclick="openQuickAdd()" aria-label="Adicionar gasto">+</button>
 
-<script src="/finance-data/app.js?v=2026-12-v95"></script>
-<script src="/finance-data/charts.js?v=2026-12-v95"></script>
-<script src="/finance-data/github.js?v=2026-12-v95"></script>
-<script src="/finance-data/budget.js?v=2026-12-v95"></script>
-<script src="/finance-data/savings.js?v=2026-12-v95"></script>
-<script src="/finance-data/sinking.js?v=2026-12-v95"></script>
-<script src="/finance-data/quickadd.js?v=2026-12-v95"></script>
-<script src="/finance-data/render.js?v=2026-12-v95"></script>
+<script src="/finance-data/app.js?v=2026-12-v96"></script>
+<script src="/finance-data/charts.js?v=2026-12-v96"></script>
+<script src="/finance-data/github.js?v=2026-12-v96"></script>
+<script src="/finance-data/budget.js?v=2026-12-v96"></script>
+<script src="/finance-data/savings.js?v=2026-12-v96"></script>
+<script src="/finance-data/sinking.js?v=2026-12-v96"></script>
+<script src="/finance-data/quickadd.js?v=2026-12-v96"></script>
+<script src="/finance-data/render.js?v=2026-12-v96"></script>
 <script>
 // Bootstrap — runs after all modules are loaded
 init();
