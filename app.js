@@ -47,7 +47,7 @@ let savings = { wallets: [], goals: [] };
 const DATA_REPO = 'finance-data-private';
 let cfg = {user:location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] : '',repo:DATA_REPO,token:''};
 
-const APP_VERSION = '2026-12-v94'; // bump to force localStorage refresh
+const APP_VERSION = '2026-12-v95'; // bump to force localStorage refresh
 
 function init() {
   // Block all cloud saves until the initial GitHub load finishes (anti data-loss guard)
@@ -149,12 +149,7 @@ function localToday() {
   const n = new Date();
   return n.getFullYear() + '-' + String(n.getMonth()+1).padStart(2,'0') + '-' + String(n.getDate()).padStart(2,'0');
 }
-function addTx() {
-  if (!md().budget.length) { alert('Crie uma categoria no Orçamento primeiro.'); return; }
-  txCatFilter = '';  // senao o gasto novo fica escondido pelo filtro
-  md().transactions.unshift({id:newUid(),date:localToday(),cat:md().budget[0].id,desc:'',amount:0});
-  render(); autoSave(); showTab('transactions');
-}
+function addTx() { openQuickAdd(); }
 
 function showTab(name) {
   document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
@@ -371,19 +366,10 @@ function withEmoji(str) {
 
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 
-function updateFab(tabName) {
-  const fab = document.getElementById('mobile-fab');
-  if (!fab) return;
-  const isMobile = window.innerWidth <= 720;
-  fab.style.display = (isMobile && tabName === 'transactions') ? 'flex' : 'none';
-}
+// Botao (+) do celular: em todas as abas, menos Configuracoes
+function updateFab(tabName) { document.getElementById('mobile-fab').classList.toggle('off', tabName === 'settings'); }
 const _origShowTabFab = showTab;
 showTab = function(name) { _origShowTabFab(name); updateFab(name); };
-window.addEventListener('resize', () => {
-  const active = document.querySelector('.nav-item.active');
-  if (active) updateFab(active.getAttribute('onclick')?.match(/'(\w+)'/)?.[1] || '');
-});
-
 
 // ===== Service Worker registration =====
 

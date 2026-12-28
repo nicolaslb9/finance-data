@@ -28,9 +28,9 @@ function sfSetMonthly(val) {
   render(); renderProvisions(); autoSave();
 }
 function sfAddExpense() {
-  const p = ensureProvItem();
-  md().transactions.unshift({id:newUid(), date:localToday(), cat:p.id, desc:'', amount:0});
-  render(); renderProvisions(); autoSave();
+  const had = provItemOf(currentMonth), p = ensureProvItem();
+  if (!had) autoSave();
+  openQuickAdd({cat:p.id});
 }
 function sfEditExpense(id, field, value) {
   const t = getTx(id); if (!t) return;

@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap" rel="stylesheet">
 <script src="/finance-data/chart.umd.js"></script>
-<link rel="stylesheet" href="/finance-data/styles.css?v=2026-12-v94">
+<link rel="stylesheet" href="/finance-data/styles.css?v=2026-12-v95">
 
 </head>
 <body>
@@ -71,7 +71,8 @@
       <div id="mobile-sync-badge" title="Status GitHub" style="cursor:pointer" onclick="showTab('settings')"></div>
       <select id="month-sel" class="month-selector" onchange="changeMonth(this)">
       </select>
-      <button class="btn btn-sm btn-primary" onclick="saveToGithub()">
+      <button class="btn btn-sm btn-primary qa-desk" onclick="openQuickAdd()" title="Atalho: tecla N">+ Gasto</button>
+      <button class="btn btn-sm" onclick="saveToGithub()">
         <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8 1v10M4 7l4 4 4-4M2 14h12"/></svg>
         Salvar
       </button>
@@ -224,7 +225,18 @@
       <button class="btn btn-primary" onclick="addTx()">+ Adicionar gasto</button>
     </div>
   </div>
-  <div class="grid2" style="margin-bottom:16px">
+  <div class="card">
+    <div class="card-header"><h3>Lista de gastos</h3><span class="sub" id="tx-count"></span></div>
+    <div style="padding:0 16px 12px">
+      <select id="tx-cat-filter" onchange="setTxCatFilter(this.value)" style="width:auto">
+        <option value="">Todas as categorias</option>
+      </select>
+    </div>
+    <div class="tx-tbl" style="padding:0 16px 8px">
+      <div id="tx-list"></div>
+    </div>
+  </div>
+  <div class="grid2" style="margin-top:16px">
     <div class="card">
       <div class="card-header"><h3>Gastos no mês</h3></div>
       <div class="chart-wrap" style="height:160px"><canvas id="chart-tx-timeline"></canvas></div>
@@ -232,25 +244,6 @@
     <div class="card">
       <div class="card-header"><h3>Top categorias</h3></div>
       <div id="top-cats"></div>
-    </div>
-  </div>
-  <div class="card">
-    <div class="card-header"><h3>Todas as transações</h3><span class="sub" id="tx-count"></span></div>
-    <div style="padding:0 16px 12px">
-      <select id="tx-cat-filter" onchange="setTxCatFilter(this.value)" style="width:auto">
-        <option value="">Todas as categorias</option>
-      </select>
-    </div>
-    <div class="tx-tbl">
-      <div class="tbl-header">
-        <span class="col-lbl">Data</span>
-        <span class="col-lbl">Categoria</span>
-        <span class="col-lbl tx-desc-col">Descrição</span>
-        <span class="col-lbl">Valor</span>
-        <span class="col-lbl tx-type-col">Tipo</span>
-        <span></span>
-      </div>
-      <div id="tx-list"></div>
     </div>
   </div>
 </div>
@@ -348,13 +341,16 @@
 </main>
 </div>
 
-<script src="/finance-data/app.js?v=2026-12-v94"></script>
-<script src="/finance-data/charts.js?v=2026-12-v94"></script>
-<script src="/finance-data/github.js?v=2026-12-v94"></script>
-<script src="/finance-data/budget.js?v=2026-12-v94"></script>
-<script src="/finance-data/savings.js?v=2026-12-v94"></script>
-<script src="/finance-data/sinking.js?v=2026-12-v94"></script>
-<script src="/finance-data/render.js?v=2026-12-v94"></script>
+<button type="button" id="mobile-fab" onclick="openQuickAdd()" aria-label="Adicionar gasto">+</button>
+
+<script src="/finance-data/app.js?v=2026-12-v95"></script>
+<script src="/finance-data/charts.js?v=2026-12-v95"></script>
+<script src="/finance-data/github.js?v=2026-12-v95"></script>
+<script src="/finance-data/budget.js?v=2026-12-v95"></script>
+<script src="/finance-data/savings.js?v=2026-12-v95"></script>
+<script src="/finance-data/sinking.js?v=2026-12-v95"></script>
+<script src="/finance-data/quickadd.js?v=2026-12-v95"></script>
+<script src="/finance-data/render.js?v=2026-12-v95"></script>
 <script>
 // Bootstrap — runs after all modules are loaded
 init();

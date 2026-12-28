@@ -363,7 +363,7 @@ function renderTopCats() {
   const maxSpent = cats[0]?.spent || 1;
   let h = '';
   if (cats.length === 0) { h = '<div class="empty">Sem gastos ainda</div>'; }
-  cats.forEach(b => {
+  cats.slice(0,8).forEach(b => {
     const pct = Math.round(b.spent/maxSpent*100);
     h += `<div style="margin-bottom:10px">
       <div style="display:flex;justify-content:space-between;margin-bottom:4px">
@@ -397,18 +397,21 @@ function renderTxList() {
       ? '<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12h8M8 8h5"/></svg>Nenhum gasto nessa categoria neste mês</div>'
       : '<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12h8M8 8h5"/></svg>Nenhum gasto ainda. Clique em "+ Adicionar gasto"</div>';
   }
+  // Lista por dia; tocar em um gasto abre a edicao
+  let day = '';
   sorted.forEach(tx => {
-    const cat = md().budget.find(b=>b.id===tx.cat)||{name:'—',type:'needs'};
-    h += `<div class="tbl-row">
-      <input type="date" value="${tx.date}" onchange="getTx(${tx.id}).date=this.value;render();autoSave()">
-      <select onchange="getTx(${tx.id}).cat=+this.value;render();autoSave()">
-        ${md().budget.map(b=>`<option value="${b.id}"${b.id===tx.cat?' selected':''}>${esc(b.name)}</option>`).join('')}
-      </select>
-      <input type="text" class="tx-desc-col" value="${esc(tx.desc)}" placeholder="Descrição" onchange="getTx(${tx.id}).desc=this.value;autoSave()">
-      <input type="number" value="${tx.amount}" min="0" step="0.01" onchange="getTx(${tx.id}).amount=+this.value;render();autoSave()">
-      <span class="tx-type-col"><span class="badge badge-${cat.type}">${typeLabel(cat.type)}</span></span>
-      <button class="del-btn" onclick="removeTx(${tx.id})">×</button>
-    </div>`;
+    const cat = md().budget.find(b=>b.id===tx.cat)||{id:0,name:'Sem categoria',type:'needs'};
+    if (tx.date !== day) {
+      day = tx.date;
+      const total = sorted.filter(t=>t.date===day).reduce((s,t)=>s+(+t.amount||0),0);
+      const label = new Date(day+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'});
+      h += `<div class="tx-day"><span>${esc(label)}</span><span>${qaMoney(total)}</span></div>`;
+    }
+    h += `<button type="button" class="tx-item" onclick="openQuickAdd({id:${tx.id}})" aria-label="Editar ${esc(tx.desc||cat.name)}, ${qaMoney(tx.amount)}">
+      <span class="tx-em">${CAT_EMOJI[cat.id]||'•'}</span>
+      <span class="tx-main"><span class="tx-name">${esc(tx.desc||cat.name)}</span>${tx.desc?`<span class="tx-cat">${esc(cat.name)}</span>`:''}</span>
+      <span class="tx-amt${+tx.amount?'':' zero'}">${+tx.amount?qaMoney(tx.amount):'sem valor'}</span>
+    </button>`;
   });
   const countEl = document.getElementById('tx-count');
   if (countEl) countEl.textContent = txCatFilter ? `${sorted.length} de ${all.length} transações` : all.length + ' transações';

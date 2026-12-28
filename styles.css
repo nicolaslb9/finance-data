@@ -131,7 +131,6 @@ select { cursor: pointer; }
 .col-lbl { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
 .budget-tbl .tbl-header, .budget-tbl .tbl-row { grid-template-columns: minmax(0,2fr) 100px 90px 90px 90px 28px; }
 .income-tbl .tbl-header, .income-tbl .tbl-row { grid-template-columns: minmax(0,1fr) 130px 28px; }
-.tx-tbl .tbl-header, .tx-tbl .tbl-row { grid-template-columns: 100px minmax(0,1.5fr) minmax(0,2fr) 90px 80px 28px; }
 
 /* BADGES */
 .badge { display: inline-block; font-size: 10px; padding: 2px 7px; border-radius: 20px; font-weight: 600; letter-spacing: 0.03em; }
@@ -177,6 +176,58 @@ select { cursor: pointer; }
 /* EMPTY STATE */
 .empty { padding: 32px; text-align: center; color: var(--text3); font-size: 13px; }
 .empty svg { width: 32px; height: 32px; opacity: 0.3; margin: 0 auto 8px; display: block; }
+
+/* LISTA DE GASTOS */
+.tx-day { display: flex; justify-content: space-between; padding: 14px 0 4px; font-size: 11px; font-weight: 600; color: var(--text2); }
+.tx-day span:first-child::first-letter { text-transform: uppercase; }
+.tx-day span:first-child { display: inline-block; }
+.tx-item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 8px; border: 0; border-bottom: 1px solid var(--bg4); background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.tx-item:hover { background: var(--bg3); }
+.tx-em { width: 24px; text-align: center; font-size: 16px; flex-shrink: 0; }
+.tx-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.tx-name { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tx-cat { font-size: 12px; color: var(--text2); }
+.tx-amt { font-family: 'Geist Mono', monospace; font-size: 14px; font-weight: 500; }
+.tx-amt.zero { color: var(--red); font-size: 12px; }
+
+/* JANELA DE GASTO */
+#qa { width: min(460px, calc(100vw - 32px)); max-height: calc(100dvh - 40px); margin: auto; padding: 0; border: 0; border-radius: 16px; background: var(--bg2); color: var(--text); box-shadow: 0 20px 50px rgba(0,0,0,0.25); overflow: hidden; }
+#qa::backdrop { background: rgba(20,20,18,0.45); }
+body.qa-open { overflow: hidden; }
+#qa-form { display: flex; flex-direction: column; max-height: inherit; }
+.qa-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 12px 4px 20px; }
+.qa-head h3 { font-size: 16px; font-weight: 600; }
+.qa-x { width: 44px; height: 44px; border: 0; background: transparent; font-size: 24px; color: var(--text2); cursor: pointer; border-radius: 10px; }
+.qa-body { padding: 0 20px 14px; overflow-y: auto; }
+.qa-amount { display: flex; align-items: center; gap: 6px; font-family: 'Geist Mono', monospace; font-size: 34px; font-weight: 500; color: var(--text2); }
+.qa-amount input { border: 0; background: transparent; box-shadow: none !important; padding: 4px 0; font: inherit; color: var(--text); min-width: 0; }
+#qa input[type="text"], #qa input[type="date"], #qa select { width: 100%; }
+#qa-desc, #qa-date, #qa-month, #qa-cat-all { font-size: 16px; min-height: 44px; }
+.qa-lbl { display: block; margin: 14px 0 6px; font-size: 13px; font-weight: 500; color: var(--text2); }
+#qa-cat-note { color: var(--accent); }
+.qa-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+#qa-recent:not(:empty) { margin-top: 8px; }
+.qa-chip { min-height: 40px; max-width: 100%; padding: 6px 12px; border: 1px solid var(--border2); border-radius: 20px; background: var(--bg2); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qa-chip-sm { min-height: 34px; padding: 4px 11px; background: var(--bg3); border-color: transparent; }
+.qa-chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+#qa-cat-all { margin-top: 8px; }
+.qa-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px; }
+.qa-hint { min-height: 18px; font-size: 12px; color: var(--text2); }
+#qa-date-hint { margin-top: 6px; }
+.qa-link { border: 0; background: transparent; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; padding: 4px 0; }
+.qa-error { font-size: 13px; color: var(--red); }
+.qa-error:not(:empty) { margin-top: 6px; }
+.qa-foot { display: flex; gap: 8px; padding: 12px 20px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); }
+.qa-foot .btn { min-height: 46px; justify-content: center; font-size: 14px; }
+.qa-foot #qa-save { flex: 1; }
+.qa-del { color: var(--red); }
+#qa [hidden] { display: none; }
+#qa button:focus-visible, .tx-item:focus-visible, #mobile-fab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#mobile-fab { display: none; }
+#app-toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); z-index: 9999; display: flex; align-items: center; gap: 14px; width: max-content; max-width: calc(100vw - 32px); padding: 12px 16px; border-radius: 10px; background: #1a1a18; color: #f0f0f2; font-size: 13px; opacity: 0; visibility: hidden; transition: opacity .2s, transform .2s, visibility .2s; }
+#app-toast.on { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+#app-toast button { flex-shrink: 0; min-height: 36px; border: 0; background: transparent; color: #93c5fd; font: inherit; font-weight: 600; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { #app-toast { transition: none; } }
 
 /* MOBILE */
 /* Sync badge: hide text on tiny screens, keep emoji */
@@ -244,6 +295,12 @@ select { cursor: pointer; }
 
   /* ── Grids always stack ── */
   .grid2, .grid3 { grid-template-columns: minmax(0,1fr); gap: 10px; }
+  /* Janela de gasto sobe de baixo, com os botoes perto do polegar */
+  #qa { width: 100%; max-width: 100%; max-height: 94dvh; margin: auto 0 0; border-radius: 18px 18px 0 0; }
+  #mobile-fab { display: flex; align-items: center; justify-content: center; position: fixed; right: 16px; bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 90; width: 56px; height: 56px; border: 0; border-radius: 50%; background: var(--accent); color: #fff; font-size: 30px; line-height: 1; box-shadow: 0 6px 16px rgba(37,99,235,0.4); cursor: pointer; }
+  #mobile-fab.off, .qa-desk { display: none; }
+  #app-toast { bottom: calc(150px + env(safe-area-inset-bottom)); }
+  #qa #app-toast { bottom: auto; top: 16px; }
   .page-header > div { flex-wrap: wrap; max-width: 100%; }
   .page-header select { width: auto; }
   .settings-row { grid-template-columns: minmax(0,1fr); gap: 4px; }
@@ -274,29 +331,6 @@ select { cursor: pointer; }
   .budget-tbl .tbl-row > .del-btn { order: 2; flex: 0 0 auto; }
 
   /* ── Transactions table: clean 2-line flex layout (mobile only) ── */
-  .tx-tbl .tbl-header { display: none; }
-  .tx-tbl .tbl-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 7px 8px;
-    padding: 11px 2px;
-  }
-  /* Row 1: category (protagonist) + delete */
-  .tx-tbl .tbl-row > select { flex: 1 1 100%; order: 1; min-width: 0; font-size: 13px; font-weight: 500; padding: 6px 8px; }
-  .tx-tbl .tbl-row > .del-btn { order: 1; flex: 0 0 auto; }
-  /* Row 2: compact date + type badge + description + amount */
-  .tx-tbl .tbl-row > input[type="date"] {
-    flex: 0 0 auto; order: 2; font-size: 11px; padding: 3px 6px;
-    width: 105px; color: var(--text3);
-  }
-  .tx-type-col { order: 3; flex: 0 0 auto; display: inline-flex; }
-  .tx-desc-col { order: 4; flex: 1 1 60px; display: block; font-size: 12px; min-width: 0; padding: 4px 6px; }
-  .tx-tbl .tbl-row > input[type="number"] {
-    flex: 0 0 78px; order: 5; margin-left: auto;
-    font-size: 14px; font-weight: 700; text-align: right;
-  }
-
   /* ── Buttons: larger tap targets ── */
   .btn { padding: 9px 14px; font-size: 13px; min-height: 40px; }
   .btn-sm { padding: 7px 11px; font-size: 12px; min-height: 36px; }
