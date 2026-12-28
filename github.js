@@ -139,7 +139,7 @@ async function loadFromGithub(quiet) {
     window._loadComplete = true;
     syncMonthSelectors();
     if (changed || !quiet) { render(); if (document.getElementById('section-provisions').classList.contains('active')) renderProvisions(); }
-    setSyncStatus('sincronizado ✓ ('+(data[currentMonth]?.transactions||[]).length+' gastos no mês)','saved');
+    setSyncStatus('sincronizado ✓','saved');
     const cfgStatusEl = document.getElementById('cfg-status');
     if (cfgStatusEl) cfgStatusEl.textContent='✓ Dados carregados do GitHub';
     if (!quiet) showAutoConnectToast();

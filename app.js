@@ -47,7 +47,7 @@ let savings = { wallets: [], goals: [] };
 const DATA_REPO = 'finance-data-private';
 let cfg = {user:location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] : '',repo:DATA_REPO,token:''};
 
-const APP_VERSION = '2026-12-v93'; // bump to force localStorage refresh
+const APP_VERSION = '2026-12-v94'; // bump to force localStorage refresh
 
 function init() {
   // Block all cloud saves until the initial GitHub load finishes (anti data-loss guard)
