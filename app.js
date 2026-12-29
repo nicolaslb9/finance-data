@@ -47,7 +47,7 @@ let savings = { wallets: [], goals: [] };
 const DATA_REPO = 'finance-data-private';
 let cfg = {user:location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] : '',repo:DATA_REPO,token:''};
 
-const APP_VERSION = '2026-12-v97'; // bump to force localStorage refresh
+const APP_VERSION = '2026-12-v98'; // bump to force localStorage refresh
 
 function init() {
   // Block all cloud saves until the initial GitHub load finishes (anti data-loss guard)
@@ -86,11 +86,10 @@ function init() {
 }
 
 function md() { return data[currentMonth]; }
-function changeMonth(srcEl) {
-  const sel = srcEl || document.getElementById('month-sel');
-  if (!sel) return;
+function changeMonth(mk) {
+  if (mk < 0 || mk > lastMonthKey()) return;
   for (const mk in autoMonths) if (isAutoMonth(mk)) { delete data[mk]; delete autoMonths[mk]; }
-  currentMonth = parseInt(sel.value);
+  currentMonth = mk;
   ensureMonth(currentMonth);
   if (txCatFilter && !md().budget.some(b => String(b.id) === String(txCatFilter))) txCatFilter = '';
   syncMonthSelectors();
@@ -102,33 +101,6 @@ function changeMonth(srcEl) {
 function setTxCatFilter(val) {
   txCatFilter = val;
   renderTxList();
-}
-
-// Opções agrupadas por ano. O ano seguinte aparece sozinho em dezembro.
-function monthOptionsHtml() {
-  const now = new Date();
-  const lastYear = Math.max(2027, now.getFullYear() + (now.getMonth()===11?1:0), monthYear(currentMonth), ...Object.keys(data).map(k=>monthYear(+k)));
-  let h = '';
-  for (let y = lastYear; y >= BASE_YEAR; y--) {
-    h += `<optgroup label="${y}">`;
-    for (let i = 0; i < 12; i++) {
-      const mk = (y-BASE_YEAR)*12 + i;
-      h += `<option value="${mk}"${mk===currentMonth?' selected':''}>${monthShort(mk)}</option>`;
-    }
-    h += '</optgroup>';
-  }
-  return h;
-}
-
-// Populate every .month-selector with options and keep them all in sync
-function syncMonthSelectors() {
-  const opts = monthOptionsHtml();
-  document.querySelectorAll('.month-selector').forEach(sel => {
-    sel.innerHTML = opts;
-    sel.value = currentMonth;
-  });
-  const lbl = document.getElementById('month-label');
-  if (lbl) lbl.textContent = monthShort(currentMonth);
 }
 
 // COMPUTED

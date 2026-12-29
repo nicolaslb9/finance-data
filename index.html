@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap" rel="stylesheet">
 <script src="/finance-data/chart.umd.js"></script>
-<link rel="stylesheet" href="/finance-data/styles.css?v=2026-12-v97">
+<link rel="stylesheet" href="/finance-data/styles.css?v=2026-12-v98">
 
 </head>
 <body>
@@ -69,8 +69,7 @@
     </div>
     <div style="display:flex;gap:8px;align-items:center">
       <div id="mobile-sync-badge" title="Status GitHub" style="cursor:pointer" onclick="showTab('settings')"></div>
-      <select id="month-sel" class="month-selector" onchange="changeMonth(this)">
-      </select>
+      <div class="month-nav"></div>
       <button class="btn btn-sm btn-primary qa-desk" onclick="openQuickAdd()" title="Atalho: tecla N">+ Gasto</button>
       <button class="btn btn-sm qa-desk" onclick="saveToGithub()">
         <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8 1v10M4 7l4 4 4-4M2 14h12"/></svg>
@@ -139,7 +138,7 @@
   <div class="page-header">
     <div><h2>Orçamento</h2><p>Planejamento mensal — alocação do income antes dos gastos</p></div>
     <div style="display:flex;gap:8px">
-      <select id="budget-month-sel" class="month-selector" onchange="changeMonth(this)" style="width:auto"></select>
+      <div class="month-nav"></div>
     </div>
   </div>
 
@@ -212,7 +211,7 @@
   <div class="page-header">
     <div><h2>Gastos</h2><p>Subtrai automaticamente do orçamento</p></div>
     <div style="display:flex;gap:8px;align-items:center">
-      <select class="month-selector" onchange="changeMonth(this)" style="width:auto"></select>
+      <div class="month-nav"></div>
       <button class="btn btn-primary" onclick="addTx()">+ Adicionar gasto</button>
     </div>
   </div>
@@ -241,7 +240,7 @@
 
 <!-- SAVINGS -->
 <div id="section-savings" class="section fade-in">
-  <div class="page-header"><div><h2>Savings &amp; Metas</h2><p>Patrimônio, metas e plano de aposentadoria</p></div><select class="month-selector" onchange="changeMonth(this)" style="width:auto"></select></div>
+  <div class="page-header"><div><h2>Savings &amp; Metas</h2><p>Patrimônio, metas e plano de aposentadoria</p></div><div class="month-nav"></div></div>
 
   <!-- METRICS ROW -->
   <div class="metrics" id="savings-metrics" style="grid-template-columns:repeat(4,1fr);margin-bottom:16px"></div>
@@ -290,7 +289,7 @@
       <h2>Caixinha (Sinking Fund)</h2>
       <p>Reserva para gastos previsíveis mas irregulares</p>
     </div>
-    <select class="month-selector" onchange="changeMonth(this)" style="width:auto"></select>
+    <div class="month-nav"></div>
   </div>
 
   <!-- POOL DASHBOARD: entrou / saiu / sobrou + caixinha total -->
@@ -334,16 +333,17 @@
 
 <button type="button" id="mobile-fab" onclick="openQuickAdd()" aria-label="Adicionar gasto">+</button>
 
-<script src="/finance-data/app.js?v=2026-12-v97"></script>
-<script src="/finance-data/charts.js?v=2026-12-v97"></script>
-<script src="/finance-data/github.js?v=2026-12-v97"></script>
-<script src="/finance-data/budget.js?v=2026-12-v97"></script>
-<script src="/finance-data/savings.js?v=2026-12-v97"></script>
-<script src="/finance-data/sinking.js?v=2026-12-v97"></script>
-<script src="/finance-data/quickadd.js?v=2026-12-v97"></script>
-<script src="/finance-data/bills.js?v=2026-12-v97"></script>
-<script src="/finance-data/overview.js?v=2026-12-v97"></script>
-<script src="/finance-data/render.js?v=2026-12-v97"></script>
+<script src="/finance-data/app.js?v=2026-12-v98"></script>
+<script src="/finance-data/month.js?v=2026-12-v98"></script>
+<script src="/finance-data/charts.js?v=2026-12-v98"></script>
+<script src="/finance-data/github.js?v=2026-12-v98"></script>
+<script src="/finance-data/budget.js?v=2026-12-v98"></script>
+<script src="/finance-data/savings.js?v=2026-12-v98"></script>
+<script src="/finance-data/sinking.js?v=2026-12-v98"></script>
+<script src="/finance-data/quickadd.js?v=2026-12-v98"></script>
+<script src="/finance-data/bills.js?v=2026-12-v98"></script>
+<script src="/finance-data/overview.js?v=2026-12-v98"></script>
+<script src="/finance-data/render.js?v=2026-12-v98"></script>
 <script>
 // Bootstrap — runs after all modules are loaded
 init();

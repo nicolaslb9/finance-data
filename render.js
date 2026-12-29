@@ -251,7 +251,6 @@ function renderBudgetOverview() {
   renderBudgetSummaryChart();
   renderBudgetWaterfall();
   renderBudgetTypeSummary();
-  syncBudgetMonthSelect();
 }
 
 function renderBudgetList() {

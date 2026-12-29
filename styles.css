@@ -77,9 +77,23 @@ body, input, select, button, textarea, span, div, h1, h2, h3, p, label, option {
 .page-header h2 { font-size: 20px; font-weight: 600; letter-spacing: -0.4px; }
 .page-header p { font-size: 13px; color: var(--text3); margin-top: 3px; }
 
-/* MONTH BAR */
-.month-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; }
-.month-bar select { width: auto; }
+/* TROCA DE MES */
+.month-nav { display: inline-flex; align-items: center; flex-shrink: 0; border: 1px solid var(--border2); border-radius: var(--radius-sm); background: var(--bg2); box-shadow: var(--shadow); }
+.month-nav button, #month-pop button { border: 0; background: transparent; color: var(--text); font: inherit; cursor: pointer; border-radius: 7px; }
+.month-nav button:hover:not(:disabled), #month-pop button:hover:not(:disabled):not(.on) { background: var(--bg3); }
+.month-nav button:disabled, #month-pop button:disabled { opacity: .3; cursor: default; }
+.month-nav button:focus-visible, #month-pop button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.mn-arrow { width: 30px; height: 30px; font-size: 18px !important; line-height: 1 !important; }
+.mn-label { min-width: 72px; height: 30px; padding: 0 4px; font-size: 13px !important; font-weight: 500 !important; white-space: nowrap; }
+#month-pop { position: fixed; z-index: 200; width: 232px; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg2); box-shadow: 0 10px 30px rgba(0,0,0,0.14); }
+.mp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: 14px; }
+.mp-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.mp-grid button { min-height: 40px; font-size: 13px !important; }
+#month-pop .now { font-weight: 600; color: var(--accent); }
+#month-pop .none { color: var(--text2); }
+#month-pop .on { background: var(--accent); color: #fff; }
+#month-pop .mp-today { width: 100%; min-height: 40px; margin-top: 6px; font-size: 13px; color: var(--accent); }
+
 
 /* METRIC CARDS */
 .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
@@ -376,9 +390,8 @@ body.qa-open { overflow: hidden; }
   .btn-sm { padding: 7px 11px; font-size: 12px; min-height: 36px; }
   .del-btn { padding: 6px 8px; font-size: 18px; min-height: 36px; min-width: 36px; }
 
-  /* ── Month select in header ── */
-  .month-bar { margin-bottom: 14px; gap: 8px; }
-  .month-bar select { font-size: 13px; }
+  .mn-arrow { width: 40px; height: 38px; }
+  .mn-label { height: 38px; }
 
   /* ── Waterfall bar labels shorter ── */
   .bar-row { grid-template-columns: 95px 1fr 72px; gap: 6px; }
