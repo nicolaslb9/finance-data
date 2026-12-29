@@ -114,7 +114,7 @@ function renderBudgetOverviewBanner() {
       <div style="font-size:12px;opacity:.8;margin-top:2px">${sub}</div>
     </div>
     <div style="margin-left:auto;text-align:right;flex-shrink:0">
-      <div style="font-size:22px;font-weight:700;font-family:'Geist Mono',monospace">${allocPct}%</div>
+      <div style="font-size:22px;font-weight:700;font-family:'Figtree',monospace">${allocPct}%</div>
       <div style="font-size:11px;opacity:.7">alocado</div>
     </div>
   </div>`;
@@ -142,7 +142,7 @@ function renderBudgetWaterfall() {
   h += `<div style="display:grid;grid-template-columns:160px 1fr 90px;gap:10px;align-items:center">
     <span style="font-size:12px;font-weight:600;color:var(--text);text-align:right">💵 Income total</span>
     <div style="height:10px;background:#22c55e;border-radius:5px;width:100%"></div>
-    <span style="font-size:12px;font-family:'Geist Mono',monospace;font-weight:600;color:var(--green);text-align:right">${fmt(inc)}</span>
+    <span style="font-size:12px;font-family:'Figtree',monospace;font-weight:600;color:var(--green);text-align:right">${fmt(inc)}</span>
   </div>
   <div style="border-top:1px dashed var(--border);margin:4px 0 4px 168px"></div>`;
 
@@ -161,7 +161,7 @@ function renderBudgetWaterfall() {
         <div style="position:absolute;height:100%;width:${spPct.toFixed(1)}%;background:${over?'#ef4444':t.color};border-radius:4px"></div>
       </div>
       <div style="text-align:right">
-        <span style="font-size:12px;font-family:'Geist Mono',monospace;color:${over?'var(--red)':'var(--text2)'}">${fmt(bud)}</span>
+        <span style="font-size:12px;font-family:'Figtree',monospace;color:${over?'var(--red)':'var(--text2)'}">${fmt(bud)}</span>
         ${sp>0?`<span style="font-size:10px;color:${over?'var(--red)':'var(--text3)'};margin-left:4px">(${fmt(sp)})</span>`:''}
       </div>
     </div>`;
@@ -174,7 +174,7 @@ function renderBudgetWaterfall() {
     <div style="height:8px;background:${remaining<0?'#fecaca':remaining===0?'#bbf7d0':'#fde68a'};border-radius:4px;overflow:hidden">
       <div style="height:100%;width:${Math.min(100,Math.abs(remaining)/inc*100).toFixed(1)}%;background:${remaining<0?'var(--red)':remaining===0?'var(--green)':'var(--amber)'}"></div>
     </div>
-    <span style="font-size:12px;font-family:'Geist Mono',monospace;font-weight:600;color:${remaining<0?'var(--red)':remaining===0?'var(--green)':'var(--amber)'};text-align:right">${remaining<0?'-':''}${fmt(Math.abs(remaining))}</span>
+    <span style="font-size:12px;font-family:'Figtree',monospace;font-weight:600;color:${remaining<0?'var(--red)':remaining===0?'var(--green)':'var(--amber)'};text-align:right">${remaining<0?'-':''}${fmt(Math.abs(remaining))}</span>
   </div>`;
   h += '</div>';
   el.innerHTML = h;
@@ -200,7 +200,7 @@ function renderBudgetTypeSummary() {
         <span style="font-size:10px;background:${typeLightColor(t)};color:${typeColor(t)};padding:1px 6px;border-radius:20px;font-weight:600">${pct}%</span>
       </div>
       <div style="text-align:right">
-        <span style="font-size:13px;font-weight:600;font-family:'Geist Mono',monospace">${fmt(bud)}</span>
+        <span style="font-size:13px;font-weight:600;font-family:'Figtree',monospace">${fmt(bud)}</span>
         ${sp>0?`<div style="font-size:10px;color:var(--text3)">gasto: ${fmt(sp)}</div>`:''}
       </div>
     </div>`;
@@ -209,12 +209,12 @@ function renderBudgetTypeSummary() {
   if (unalloc !== 0) {
     h += `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
       <span style="font-size:13px;color:${unalloc<0?'var(--red)':'var(--amber)'}">Não alocado</span>
-      <span style="font-size:13px;font-weight:600;font-family:'Geist Mono',monospace;color:${unalloc<0?'var(--red)':'var(--amber)'}">${unalloc<0?'-':''}${fmt(Math.abs(unalloc))}</span>
+      <span style="font-size:13px;font-weight:600;font-family:'Figtree',monospace;color:${unalloc<0?'var(--red)':'var(--amber)'}">${unalloc<0?'-':''}${fmt(Math.abs(unalloc))}</span>
     </div>`;
   }
   h += `<div style="display:flex;justify-content:space-between;padding:10px 0 0">
     <span style="font-size:12px;font-weight:600;color:var(--text3)">TOTAL ALOCADO</span>
-    <span style="font-size:14px;font-weight:700;font-family:'Geist Mono',monospace">${fmt(totalBud)}</span>
+    <span style="font-size:14px;font-weight:700;font-family:'Figtree',monospace">${fmt(totalBud)}</span>
   </div>`;
   el.innerHTML = h;
   if (unallocEl) unallocEl.textContent = unalloc <= 0 ? '✓ 100% alocado' : fmt(unalloc) + ' livre';
@@ -270,8 +270,8 @@ function renderBudgetList() {
         ${['fixed','debt','needs','wants','savings','provision'].map(t=>`<option value="${t}"${b.type===t?' selected':''}>${typeLabel(t)}</option>`).join('')}
       </select>
       <input type="number" value="${b.budget}" min="0" onchange="getBudget(${b.id}).budget=+this.value;render();autoSave()">
-      <span class="budget-spent-col" style="font-family:'Geist Mono',monospace;font-size:12px;color:var(--text2)">${fmt(sp)}</span>
-      <span class="budget-bal-col" style="font-family:'Geist Mono',monospace;font-size:12px;color:${over?'var(--red)':bal>0?'var(--green)':'var(--text3)'}">${over?'-':''}${fmt(Math.abs(bal))}</span>
+      <span class="budget-spent-col" style="font-family:'Figtree',monospace;font-size:12px;color:var(--text2)">${fmt(sp)}</span>
+      <span class="budget-bal-col" style="font-family:'Figtree',monospace;font-size:12px;color:${over?'var(--red)':bal>0?'var(--green)':'var(--text3)'}">${over?'-':''}${fmt(Math.abs(bal))}</span>
       <button class="del-btn" onclick="removeBudget(${b.id})">×</button>
     </div>`;
   });
@@ -294,16 +294,16 @@ function renderTxTimeline() {
       labels: days.map(d => d.slice(5)),
       datasets: [{
         label: 'Gasto acumulado', data: cumData,
-        borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,0.06)',
-        borderWidth: 2, fill: true, tension: 0.3, pointRadius: 3, pointBackgroundColor: '#2563eb'
+        borderColor: '#4a628f', backgroundColor: 'rgba(74,98,143,0.08)',
+        borderWidth: 2, fill: true, tension: 0.3, pointRadius: 3, pointBackgroundColor: '#4a628f'
       }]
     },
     options: {
       responsive: true, maintainAspectRatio: false,
       plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` Acumulado: ${fmt(ctx.parsed.y)}` } } },
       scales: {
-        x: { grid: { display: false }, ticks: { font: { family: 'Geist Mono', size: 10 }, color: '#a8a8a2' } },
-        y: { grid: { color: '#f0f0ee' }, ticks: { font: { family: 'Geist Mono', size: 10 }, color: '#a8a8a2', callback: v => '$'+v } }
+        x: { grid: { display: false }, ticks: { font: { family: 'Figtree', size: 10 }, color: '#a8a8a2' } },
+        y: { grid: { color: '#f0f0ee' }, ticks: { font: { family: 'Figtree', size: 10 }, color: '#a8a8a2', callback: v => '$'+v } }
       }
     }
   });
@@ -319,7 +319,7 @@ function renderTopCats() {
     h += `<div style="margin-bottom:10px">
       <div style="display:flex;justify-content:space-between;margin-bottom:4px">
         <span style="font-size:12px;font-weight:500">${esc(b.name)}</span>
-        <span style="font-size:12px;font-family:'Geist Mono',monospace;color:var(--text2)">${fmt(b.spent)}</span>
+        <span style="font-size:12px;font-family:'Figtree',monospace;color:var(--text2)">${fmt(b.spent)}</span>
       </div>
       <div style="height:5px;background:var(--bg4);border-radius:3px;overflow:hidden">
         <div style="height:100%;width:${pct}%;background:${typeColor(b.type)};border-radius:3px;transition:width .4s"></div>
@@ -428,7 +428,7 @@ function renderWallets() {
         <span class="wallet-name" style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${esc(w.name)}">${walletLabel(w.id, w.name)}</span>
         ${linked?'<span title=\"Vinculado ao orçamento\" style=\"font-size:11px\">🔗</span>':''}
         <button class="rename-btn" onclick="renameWallet(${w.id})" title="Renomear">⋯</button>
-        <span style="font-size:10px;color:var(--text3);font-family:'Geist Mono',monospace">${pct}%</span>
+        <span style="font-size:10px;color:var(--text3);font-family:'Figtree',monospace">${pct}%</span>
       </div>
       <div style="display:flex;align-items:center;gap:6px">
         <input class="wallet-amt" type="number" value="${w.amount}" min="0" style="width:100px;text-align:right${linked?';color:'+color+';font-weight:600':''}" onchange="setWalletManual(${w.id}, +this.value)" title="${linked?'Vinculado ao orçamento — mas você pode ajustar manualmente':'Editável'}">
@@ -555,7 +555,7 @@ function renderRetirementProjection() {
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:20px;margin-bottom:16px">
     <div>
       <div style="font-size:12px;color:#6b7280;margin-bottom:6px">Projeção em 28 anos</div>
-      <div style="font-size:28px;font-weight:700;color:#15803d;font-family:'Geist Mono',monospace;letter-spacing:-1px">${fmt(totalProjected)}</div>
+      <div style="font-size:28px;font-weight:700;color:#15803d;font-family:'Figtree',monospace;letter-spacing:-1px">${fmt(totalProjected)}</div>
       <div style="font-size:12px;color:#6b7280;margin-top:4px">de ${fmt(target)} necessários</div>
       <div style="margin-top:10px;height:8px;background:#dcfce7;border-radius:4px;overflow:hidden">
         <div style="height:100%;width:${pct}%;background:#22c55e;border-radius:4px;transition:width .5s"></div>
@@ -566,14 +566,14 @@ function renderRetirementProjection() {
       <div style="font-size:12px;color:#6b7280;margin-bottom:8px">Composição do portfólio</div>
       ${items.map(x=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #dcfce7">
         <div><span style="display:inline-block;width:8px;height:8px;background:${x.color};border-radius:50%;margin-right:6px"></span><span style="font-size:12px;color:#374151">${x.label}</span><br><span style="font-size:10px;color:#9ca3af;margin-left:14px">${x.note}</span></div>
-        <span style="font-size:12px;font-weight:600;font-family:'Geist Mono',monospace;color:${x.color};white-space:nowrap">${fmt(x.value)}</span>
+        <span style="font-size:12px;font-weight:600;font-family:'Figtree',monospace;color:${x.color};white-space:nowrap">${fmt(x.value)}</span>
       </div>`).join('')}
     </div>
   </div>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:10px;background:#dcfce7;border-radius:8px;padding:12px;margin-top:4px">
-    <div style="text-align:center"><div style="font-size:10px;color:#166534;text-transform:uppercase;letter-spacing:.06em;font-weight:600">Gap restante</div><div style="font-size:16px;font-weight:700;color:${gap>0?'#dc2626':'#16a34a'};font-family:'Geist Mono',monospace">${gap>0?fmt(gap):'✓ OK'}</div></div>
-    <div style="text-align:center"><div style="font-size:10px;color:#166534;text-transform:uppercase;letter-spacing:.06em;font-weight:600">Renda mensal aposentadoria</div><div style="font-size:16px;font-weight:700;color:#15803d;font-family:'Geist Mono',monospace">${fmt(+plan.incomeMonthly||0)}</div></div>
-    <div style="text-align:center"><div style="font-size:10px;color:#166534;text-transform:uppercase;letter-spacing:.06em;font-weight:600">Anos até aposentadoria</div><div style="font-size:16px;font-weight:700;color:#15803d;font-family:'Geist Mono',monospace">28 anos</div></div>
+    <div style="text-align:center"><div style="font-size:10px;color:#166534;text-transform:uppercase;letter-spacing:.06em;font-weight:600">Gap restante</div><div style="font-size:16px;font-weight:700;color:${gap>0?'#dc2626':'#16a34a'};font-family:'Figtree',monospace">${gap>0?fmt(gap):'✓ OK'}</div></div>
+    <div style="text-align:center"><div style="font-size:10px;color:#166534;text-transform:uppercase;letter-spacing:.06em;font-weight:600">Renda mensal aposentadoria</div><div style="font-size:16px;font-weight:700;color:#15803d;font-family:'Figtree',monospace">${fmt(+plan.incomeMonthly||0)}</div></div>
+    <div style="text-align:center"><div style="font-size:10px;color:#166534;text-transform:uppercase;letter-spacing:.06em;font-weight:600">Anos até aposentadoria</div><div style="font-size:16px;font-weight:700;color:#15803d;font-family:'Figtree',monospace">28 anos</div></div>
   </div>
   <div style="margin-top:12px;padding:12px 14px;background:#eff6ff;border-radius:8px;border-left:3px solid #3b82f6">
     <div style="font-size:12px;font-weight:700;color:#1e40af;margin-bottom:8px">💡 Recomendações</div>
@@ -687,7 +687,7 @@ function renderProvisions() {
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
       <div>
         <div style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;font-weight:600">🐷 Caixinha disponível</div>
-        <div style="font-size:28px;font-weight:700;color:var(--green);font-family:'Geist Mono',monospace;margin-top:2px">${fmt(c.saldo)}</div>
+        <div style="font-size:28px;font-weight:700;color:var(--green);font-family:'Figtree',monospace;margin-top:2px">${fmt(c.saldo)}</div>
         <div style="font-size:11px;color:var(--text3);margin-top:2px">quando passa do aporte, a diferença sai da renda do mês</div>
       </div>
       <div style="text-align:right;font-size:12px;color:var(--text3)">Acumulado anterior: <strong style="color:var(--text2)">${fmt(c.anterior)}</strong></div>
@@ -835,7 +835,7 @@ function renderHistory() {
         if (spent > prev * 1.1) color = 'var(--red)';
         else if (spent < prev * 0.9) color = 'var(--green)';
       }
-      h += `<td style="text-align:right;padding:6px 8px;font-family:'Geist Mono',monospace;color:${color};white-space:nowrap">${spent>0?fmt(spent):'—'}</td>`;
+      h += `<td style="text-align:right;padding:6px 8px;font-family:'Figtree',monospace;color:${color};white-space:nowrap">${spent>0?fmt(spent):'—'}</td>`;
       prev = spent;
     });
     h += '</tr>';
@@ -848,7 +848,7 @@ function renderHistory() {
     const total = (month && month.transactions)
       ? month.transactions.filter(t => window._historyCats.includes(t.cat)).reduce((s,t)=>s+(+t.amount||0),0)
       : 0;
-    h += `<td style="text-align:right;padding:6px 8px;font-family:'Geist Mono',monospace;white-space:nowrap">${total>0?fmt(total):'—'}</td>`;
+    h += `<td style="text-align:right;padding:6px 8px;font-family:'Figtree',monospace;white-space:nowrap">${total>0?fmt(total):'—'}</td>`;
   });
   h += '</tr></tbody></table></div>';
   h += '<div style="font-size:10px;color:var(--text3);margin-top:8px;font-style:italic">🔴 gasto subiu &gt;10% vs mês anterior selecionado · 🟢 caiu &gt;10%</div>';
@@ -904,7 +904,7 @@ function renderNetWorth() {
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
       <div>
         <div style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;font-weight:600">💎 Patrimônio Líquido</div>
-        <div style="font-size:26px;font-weight:700;color:#7c3aed;font-family:'Geist Mono',monospace;margin-top:2px">${fmt(assets)}</div>
+        <div style="font-size:26px;font-weight:700;color:#7c3aed;font-family:'Figtree',monospace;margin-top:2px">${fmt(assets)}</div>
         <div style="font-size:11px;color:var(--text3);margin-top:2px">soma de todas as contas · carro quitado ✓</div>
       </div>
     </div>
@@ -992,9 +992,9 @@ function renderMonthComparison() {
     rows += `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-top:1px solid var(--border);font-size:12px">
       <span style="color:var(--text2)">${typeLabels[t]||t}</span>
       <div style="display:flex;gap:12px;align-items:center">
-        <span style="color:var(--text3);font-family:'Geist Mono',monospace">${fmt(p)}</span>
+        <span style="color:var(--text3);font-family:'Figtree',monospace">${fmt(p)}</span>
         <span style="color:var(--text3)">→</span>
-        <span style="font-family:'Geist Mono',monospace;font-weight:600">${fmt(c)}</span>
+        <span style="font-family:'Figtree',monospace;font-weight:600">${fmt(c)}</span>
         <span style="color:${color};font-size:11px;font-weight:600;min-width:52px;text-align:right">${arrow} ${fmt(Math.abs(d))}</span>
       </div>
     </div>`;
@@ -1005,7 +1005,7 @@ function renderMonthComparison() {
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding:8px 10px;background:var(--bg3);border-radius:8px">
       <span style="font-size:12px;color:var(--text2);font-weight:600">Total gasto</span>
       <div style="display:flex;gap:10px;align-items:center">
-        <span style="font-family:'Geist Mono',monospace;font-weight:700;font-size:14px">${fmt(curTotal)}</span>
+        <span style="font-family:'Figtree',monospace;font-weight:700;font-size:14px">${fmt(curTotal)}</span>
         <span style="font-size:11px;font-weight:600;color:${diff>0?'var(--red)':'var(--green)'}">${diff>0?'↑':'↓'} ${fmt(Math.abs(diff))} (${diff>0?'+':''}${diffPct}%)</span>
       </div>
     </div>
@@ -1031,7 +1031,7 @@ function renderBrlTracker() {
     <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px">
       <div>
         <div style="font-size:11px;color:var(--text3);margin-bottom:3px">Meta (R$)</div>
-        <div style="font-size:20px;font-weight:700;color:var(--text2);font-family:'Geist Mono',monospace">R$ ${meta.toLocaleString('pt-BR')}</div>
+        <div style="font-size:20px;font-weight:700;color:var(--text2);font-family:'Figtree',monospace">R$ ${meta.toLocaleString('pt-BR')}</div>
       </div>
       <div>
         <div style="font-size:11px;color:var(--text3);margin-bottom:3px">Já trouxe (R$)</div>

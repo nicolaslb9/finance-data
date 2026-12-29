@@ -7,16 +7,16 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="N&J Budget">
-<meta name="theme-color" content="#2563eb">
+<meta name="theme-color" content="#e7ebf4">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>N&J Budget</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap" rel="stylesheet">
 <script src="/finance-data/chart.umd.js"></script>
-<link rel="stylesheet" href="/finance-data/styles.css?v=2026-12-v98">
+<link rel="stylesheet" href="/finance-data/styles.css?v=2026-12-v99">
 
 </head>
 <body>
@@ -62,27 +62,21 @@
 
 <!-- OVERVIEW -->
 <div id="section-overview" class="section active fade-in">
-  <div class="page-header">
-    <div>
-      <h2>Visão Geral</h2>
-      <p>Como estamos neste mês</p>
-    </div>
-    <div style="display:flex;gap:8px;align-items:center">
-      <div id="mobile-sync-badge" title="Status GitHub" style="cursor:pointer" onclick="showTab('settings')"></div>
+  <h2 class="sr-only">Visão Geral</h2>
+  <div class="ov-top">
+    <div id="ov-hero"></div>
+    <div class="ov-tools">
+      <div id="mobile-sync-badge" title="Situação da sincronização" onclick="showTab('settings')"></div>
       <div class="month-nav"></div>
       <button class="btn btn-sm btn-primary qa-desk" onclick="openQuickAdd()" title="Atalho: tecla N">+ Gasto</button>
-      <button class="btn btn-sm qa-desk" onclick="saveToGithub()">
-        <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8 1v10M4 7l4 4 4-4M2 14h12"/></svg>
-        Salvar
-      </button>
+      <button class="btn btn-sm qa-desk" onclick="saveToGithub()">Salvar</button>
     </div>
   </div>
-  <div class="ov-top">
-    <div>
-      <div id="ov-hero" class="card"></div>
-      <div id="ov-attention" class="card"></div>
-    </div>
-    <div id="ov-bills" class="card"></div>
+  <div id="ov-jars" class="jars"></div>
+  <div id="ov-attention"></div>
+  <div class="ov-lists">
+    <div id="ov-bills"></div>
+    <div id="ov-goals"></div>
   </div>
 
   <!-- ANALISES: abrem com um toque -->
@@ -333,17 +327,18 @@
 
 <button type="button" id="mobile-fab" onclick="openQuickAdd()" aria-label="Adicionar gasto">+</button>
 
-<script src="/finance-data/app.js?v=2026-12-v98"></script>
-<script src="/finance-data/month.js?v=2026-12-v98"></script>
-<script src="/finance-data/charts.js?v=2026-12-v98"></script>
-<script src="/finance-data/github.js?v=2026-12-v98"></script>
-<script src="/finance-data/budget.js?v=2026-12-v98"></script>
-<script src="/finance-data/savings.js?v=2026-12-v98"></script>
-<script src="/finance-data/sinking.js?v=2026-12-v98"></script>
-<script src="/finance-data/quickadd.js?v=2026-12-v98"></script>
-<script src="/finance-data/bills.js?v=2026-12-v98"></script>
-<script src="/finance-data/overview.js?v=2026-12-v98"></script>
-<script src="/finance-data/render.js?v=2026-12-v98"></script>
+<script src="/finance-data/app.js?v=2026-12-v99"></script>
+<script src="/finance-data/month.js?v=2026-12-v99"></script>
+<script src="/finance-data/charts.js?v=2026-12-v99"></script>
+<script src="/finance-data/github.js?v=2026-12-v99"></script>
+<script src="/finance-data/budget.js?v=2026-12-v99"></script>
+<script src="/finance-data/savings.js?v=2026-12-v99"></script>
+<script src="/finance-data/sinking.js?v=2026-12-v99"></script>
+<script src="/finance-data/quickadd.js?v=2026-12-v99"></script>
+<script src="/finance-data/bills.js?v=2026-12-v99"></script>
+<script src="/finance-data/jars.js?v=2026-12-v99"></script>
+<script src="/finance-data/overview.js?v=2026-12-v99"></script>
+<script src="/finance-data/render.js?v=2026-12-v99"></script>
 <script>
 // Bootstrap — runs after all modules are loaded
 init();

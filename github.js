@@ -21,6 +21,7 @@ function setSyncStatus(msg, cls) {
   // Mobile badge in overview header
   const badge = document.getElementById('mobile-sync-badge');
   if (!badge) return;
+  badge.hidden = cls === 'saved';   // so aparece quando ha algo a saber
   const states = {
     saved:   { emoji: '🟢', label: 'Sincronizado',   bg: '#f0fdf4', color: '#16a34a', border: '#bbf7d0' },
     saving:  { emoji: '🔄', label: 'Salvando…',       bg: '#fffbeb', color: '#d97706', border: '#fde68a' },
@@ -33,7 +34,7 @@ function setSyncStatus(msg, cls) {
     background:${s.bg};border:1px solid ${s.border};
     border-radius:20px;padding:4px 10px;
     font-size:12px;font-weight:500;color:${s.color};
-    font-family:'Geist',sans-serif;
+    font-family:'Figtree',sans-serif;
   ">${s.emoji} <span class="badge-label">${s.label}</span></span>`;
 }
 

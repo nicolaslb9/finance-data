@@ -6,8 +6,8 @@
   "scope": "/finance-data/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#f7f7f5",
-  "theme_color": "#2563eb",
+  "background_color": "#f8f9fb",
+  "theme_color": "#e7ebf4",
   "icons": [
     {
       "src": "icon-192.png",

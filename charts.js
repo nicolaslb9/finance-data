@@ -15,7 +15,7 @@ function renderDonutChart() {
     charts['donut'] = new Chart(ctx, {
       type: 'doughnut',
       data: { labels, datasets: [{ data: budgets, backgroundColor: types.map(t=>typeColor(t)), borderWidth: 2, borderColor: '#fff', hoverOffset: 4 }] },
-      options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'right', labels: { font: { family: 'Geist', size: 11 }, boxWidth: 10, padding: 10, color: '#6b6b66' } }, tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${fmt(ctx.parsed)}` } } } }
+      options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'right', labels: { font: { family: 'Figtree', size: 11 }, boxWidth: 10, padding: 10, color: '#6b6b66' } }, tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${fmt(ctx.parsed)}` } } } }
     });
     return;
   }
@@ -26,7 +26,7 @@ function renderDonutChart() {
       labels: types.map(t=>typeLabel(t)),
       datasets: [{ data: vals, backgroundColor: types.map(t=>typeColor(t)), borderWidth: 2, borderColor: '#fff', hoverOffset: 4 }]
     },
-    options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'right', labels: { font: { family: 'Geist', size: 11 }, boxWidth: 10, padding: 10, color: '#6b6b66' } }, tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${fmt(ctx.parsed)}` } } } }
+    options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'right', labels: { font: { family: 'Figtree', size: 11 }, boxWidth: 10, padding: 10, color: '#6b6b66' } }, tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${fmt(ctx.parsed)}` } } } }
   });
 }
 
@@ -70,8 +70,8 @@ function renderCatChart() {
       responsive: true, maintainAspectRatio: false, indexAxis: 'y',
       plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${fmt(ctx.parsed.x)}` } } },
       scales: {
-        x: { grid: { color: '#f0f0ee' }, ticks: { font: { family: 'Geist Mono', size: 10 }, color: '#a8a8a2', callback: v => '$'+Math.round(v/1000*10)/10+'k' } },
-        y: { grid: { display: false }, ticks: { font: { family: 'Geist', size: 11 }, color: '#6b6b66' } }
+        x: { grid: { color: '#f0f0ee' }, ticks: { font: { family: 'Figtree', size: 10 }, color: '#a8a8a2', callback: v => '$'+Math.round(v/1000*10)/10+'k' } },
+        y: { grid: { display: false }, ticks: { font: { family: 'Figtree', size: 11 }, color: '#6b6b66' } }
       }
     }
   });
@@ -93,10 +93,10 @@ function renderBudgetSummaryChart() {
     },
     options: {
       responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { labels: { font: { family: 'Geist', size: 11 }, boxWidth: 10, color: '#6b6b66' } }, tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${fmt(ctx.parsed.y)}` } } },
+      plugins: { legend: { labels: { font: { family: 'Figtree', size: 11 }, boxWidth: 10, color: '#6b6b66' } }, tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${fmt(ctx.parsed.y)}` } } },
       scales: {
-        x: { grid: { display: false }, ticks: { font: { family: 'Geist', size: 11 }, color: '#6b6b66' } },
-        y: { grid: { color: '#f0f0ee' }, ticks: { font: { family: 'Geist Mono', size: 10 }, color: '#a8a8a2', callback: v => '$'+v } }
+        x: { grid: { display: false }, ticks: { font: { family: 'Figtree', size: 11 }, color: '#6b6b66' } },
+        y: { grid: { color: '#f0f0ee' }, ticks: { font: { family: 'Figtree', size: 10 }, color: '#a8a8a2', callback: v => '$'+v } }
       }
     }
   });
@@ -125,7 +125,7 @@ function renderBudgetPieChart() {
     options: {
       responsive: true, maintainAspectRatio: false, cutout: '58%',
       plugins: {
-        legend: { position: 'bottom', labels: { font: { family: 'Geist', size: 10 }, boxWidth: 10, padding: 8, color: '#6b6b66' } },
+        legend: { position: 'bottom', labels: { font: { family: 'Figtree', size: 10 }, boxWidth: 10, padding: 8, color: '#6b6b66' } },
         tooltip: { callbacks: { label: ctx => {
           const pct = inc > 0 ? Math.round(ctx.parsed/inc*100) : 0;
           return ` ${ctx.label}: ${fmt(ctx.parsed)} (${pct}%)`;

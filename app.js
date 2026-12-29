@@ -47,7 +47,7 @@ let savings = { wallets: [], goals: [] };
 const DATA_REPO = 'finance-data-private';
 let cfg = {user:location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] : '',repo:DATA_REPO,token:''};
 
-const APP_VERSION = '2026-12-v98'; // bump to force localStorage refresh
+const APP_VERSION = '2026-12-v99'; // bump to force localStorage refresh
 
 function init() {
   // Block all cloud saves until the initial GitHub load finishes (anti data-loss guard)
@@ -225,7 +225,7 @@ function buildWeeklyReport() {
     ${pos.length?box('✅ Pontos positivos',pos,'#f0fdf4','#15803d'):''}
     ${box('⚠️ Atenção',att.length?att:['Nenhuma categoria estourada.'],'#fef2f2','#dc2626')}
     ${todo.length?box('💡 Próximos passos',todo,'#eff6ff','#1e40af'):''}
-    <div style="padding:12px 16px;border:1px solid #e5e7eb;border-radius:10px;font-size:13px">📊 Gasto nos últimos 7 dias: <strong style="font-family:'Geist Mono',monospace">${fmt(week)}</strong> <span style="color:#6b7280">(inclui savings e contas fixas)</span></div>
+    <div style="padding:12px 16px;border:1px solid #e5e7eb;border-radius:10px;font-size:13px">📊 Gasto nos últimos 7 dias: <strong style="font-family:'Figtree',monospace">${fmt(week)}</strong> <span style="color:#6b7280">(inclui savings e contas fixas)</span></div>
   </div>`;
 }
 
@@ -284,7 +284,7 @@ function showAutoConnectToast() {
   toast.style.cssText = [
     'position:fixed',isMobile?'bottom:calc(72px + env(safe-area-inset-bottom))':'bottom:24px','right:24px','z-index:9999',
     'background:#1a1a18','color:#f0f0f2','border-radius:10px',
-    'padding:12px 18px','font-size:13px','font-family:Geist,sans-serif',
+    'padding:12px 18px','font-size:13px','font-family:Figtree,sans-serif',
     'display:flex','align-items:center','gap:10px',
     'box-shadow:0 4px 20px rgba(0,0,0,0.15)',
     'animation:slideUp .25s ease','opacity:1','transition:opacity .3s'
