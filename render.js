@@ -1,9 +1,20 @@
 // ===== N&J Budget — Render Module (all renderX functions) =====
 
+// ── Pecas comuns do visual ──
+const TYPES = ['fixed','debt','needs','wants','provision','savings'];
+function heroHtml(label, value, sub, bad) { return `<div class="ov-lbl">${label}</div><div class="ov-big${bad?' neg':''}">${value}</div><div class="ov-sub">${sub}</div>`; }
+// Barra unica dividida, com legenda (sem legenda quando a lista logo abaixo ja tem as cores)
+function splitBar(items, total, noLegend) {
+  const l = items.filter(i => i.value > 0);
+  return `<div class="split" aria-hidden="true">${l.map(i => `<div style="flex:${i.value};background:${i.color}"></div>`).join('')}</div>` +
+    (noLegend ? '' : `<div class="legend">${l.map(i => `<div><span class="dot" style="background:${i.color}"></span><span>${esc(i.name)}</span><strong>${fmt(i.value)}</strong><small>${total > 0 ? Math.round(i.value/total*100) : 0}%</small></div>`).join('')}</div>`);
+}
+// Mesma cor do pote; sem pote, a cor do tipo
+function catColor(b) { return JAR_BY_CAT[b.id] !== undefined ? JAR_COLORS[JAR_BY_CAT[b.id]] : typeColor(b.type); }
+
 function render() {
   savings.wallets.forEach(w => { w.amount = walletBalance(w); });  // saldos atualizados antes de qualquer tela
   try { renderBrlTracker(); } catch(e){}
-  try { renderNetWorth(); } catch(e){}
   try { renderRegisteredRoom(); } catch(e){}
   try { renderMonthComparison(); } catch(e){}
   renderOverview();
@@ -18,7 +29,7 @@ function render() {
   renderTopCats();
   renderTxList();
   renderSavingsMetrics();
-  renderWalletPie();
+  renderWalletBar();
   renderWallets();
   renderGoals();
   renderRecommendations();
@@ -26,257 +37,57 @@ function render() {
 }
 
 function renderIncomeList() {
-  let h = '';
-  const total = totalIncome();
-  md().income.forEach(i => {
-    h += `<div class="tbl-row">
-      <input type="text" value="${esc(i.label)}" onchange="getIncome(${i.id}).label=this.value;autoSave()">
-      <input type="number" value="${i.amount}" min="0" onchange="getIncome(${i.id}).amount=+this.value;render();renderBudgetOverview();autoSave()">
-      <button class="del-btn" onclick="removeIncome(${i.id})">×</button>
-    </div>`;
-  });
-  document.getElementById('income-list').innerHTML = h;
-  const lbl = document.getElementById('income-total-label');
-  if (lbl) lbl.textContent = fmt(total) + ' total';
-}
-
-function renderBudgetMetrics() {
-  const el = document.getElementById('budget-metrics');
-  if (!el) return;
-  const inc = totalIncome();
-  const totalBud = md().budget.reduce((s,b)=>s+(+b.budget||0),0);
-  const totalSpent = md().budget.reduce((s,b)=>s+spentForCat(b.id),0);
-  const unalloc = inc - totalBud;
-  const allocPct = inc > 0 ? Math.round(totalBud/inc*100) : 0;
-  const spentPct = totalBud > 0 ? Math.round(totalSpent/totalBud*100) : 0;
-  const svBud = totalByType('savings');
-  const svPct = inc > 0 ? Math.round(svBud/inc*100) : 0;
-
-  el.innerHTML = `
-    <div class="metric">
-      <div class="lbl">Income total</div>
-      <div class="val" style="color:var(--green)">${fmt(inc)}</div>
-      <div class="sub">${md().income.length} fontes</div>
-    </div>
-    <div class="metric">
-      <div class="lbl">Já alocado</div>
-      <div class="val" style="color:${allocPct>=100?'var(--red)':allocPct>=90?'var(--amber)':'var(--text)'}">${fmt(totalBud)}</div>
-      <div class="sub">${allocPct}% do income</div>
-    </div>
-    <div class="metric">
-      <div class="lbl">Não alocado</div>
-      <div class="val" style="color:${unalloc<0?'var(--red)':unalloc===0?'var(--green)':'var(--amber)'}">${unalloc<0?'-':''}${fmt(Math.abs(unalloc))}</div>
-      <div class="sub">${unalloc<0?'acima do income':unalloc===0?'100% alocado':'ainda livre'}</div>
-    </div>
-    <div class="metric">
-      <div class="lbl">Savings / income</div>
-      <div class="val" style="color:#7c3aed">${svPct}%</div>
-      <div class="sub">${fmt(svBud)}/mês</div>
-    </div>
-  `;
-}
-
-function renderBudgetOverviewBanner() {
-  const el = document.getElementById('budget-overview-banner');
-  if (!el) return;
-  const inc = totalIncome();
-  const totalBud = md().budget.reduce((s,b)=>s+(+b.budget||0),0);
-  const unalloc = inc - totalBud;
-  const allocPct = inc > 0 ? Math.round(totalBud/inc*100) : 0;
-
-  let bannerStyle, icon, msg, sub;
-  if (unalloc < 0) {
-    bannerStyle = 'background:#fef2f2;border:1px solid #fecaca;color:#991b1b';
-    icon = '⚠️';
-    msg = `Orçamento ${fmt(Math.abs(unalloc))} acima do income`;
-    sub = 'Reduza categorias ou aumente a renda para equilibrar.';
-  } else if (unalloc === 0) {
-    bannerStyle = 'background:#f0fdf4;border:1px solid #bbf7d0;color:#166534';
-    icon = '✅';
-    msg = 'Income 100% alocado — orçamento zero-based perfeito';
-    sub = 'Todo o income tem um destino. Nenhum dólar sem função.';
-  } else if (allocPct >= 90) {
-    bannerStyle = 'background:#fffbeb;border:1px solid #fde68a;color:#92400e';
-    icon = '🟡';
-    msg = `${fmt(unalloc)} ainda não alocados (${100-allocPct}% do income)`;
-    sub = 'Quase lá! Considere adicionar em savings ou provisões.';
-  } else {
-    bannerStyle = 'background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af';
-    icon = '💡';
-    msg = `${fmt(unalloc)} ainda não alocados (${100-allocPct}% do income)`;
-    sub = `Adicione categorias até chegar em ${fmt(inc)}. Meta: cada dólar com um destino.`;
-  }
-
-  el.innerHTML = `<div style="${bannerStyle};border-radius:10px;padding:12px 16px;display:flex;align-items:center;gap:12px">
-    <span style="font-size:20px">${icon}</span>
-    <div>
-      <div style="font-size:14px;font-weight:600">${msg}</div>
-      <div style="font-size:12px;opacity:.8;margin-top:2px">${sub}</div>
-    </div>
-    <div style="margin-left:auto;text-align:right;flex-shrink:0">
-      <div style="font-size:22px;font-weight:700;font-family:'Figtree',monospace">${allocPct}%</div>
-      <div style="font-size:11px;opacity:.7">alocado</div>
-    </div>
-  </div>`;
-}
-
-function renderBudgetWaterfall() {
-  const el = document.getElementById('budget-waterfall');
-  if (!el) return;
-  const inc = totalIncome();
-  if (inc === 0) { el.innerHTML = '<div class="empty">Configure a renda primeiro</div>'; return; }
-
-  const types = [
-    { key: 'fixed',     label: '🏠 Despesas fixas',   color: '#94a3b8' },
-    { key: 'debt',      label: '💳 Dívidas',            color: '#ef4444' },
-    { key: 'savings',   label: '💰 Savings',             color: '#8b5cf6' },
-    { key: 'needs',     label: '🛒 Necessidades',        color: '#22c55e' },
-    { key: 'wants',     label: '🎯 Desejos',             color: '#3b82f6' },
-    { key: 'provision', label: '🔧 Provisões',           color: '#f59e0b' },
-  ];
-
-  let remaining = inc;
-  let h = `<div style="display:flex;flex-direction:column;gap:6px">`;
-
-  // Income bar
-  h += `<div style="display:grid;grid-template-columns:160px 1fr 90px;gap:10px;align-items:center">
-    <span style="font-size:12px;font-weight:600;color:var(--text);text-align:right">💵 Income total</span>
-    <div style="height:10px;background:#22c55e;border-radius:5px;width:100%"></div>
-    <span style="font-size:12px;font-family:'Figtree',monospace;font-weight:600;color:var(--green);text-align:right">${fmt(inc)}</span>
-  </div>
-  <div style="border-top:1px dashed var(--border);margin:4px 0 4px 168px"></div>`;
-
-  types.forEach(t => {
-    const bud = totalByType(t.key);
-    const sp = spentByType(t.key);
-    if (bud === 0 && sp === 0) return;
-    remaining -= bud;
-    const budPct = Math.min(100, bud / inc * 100);
-    const spPct = Math.min(budPct, sp / inc * 100);
-    const over = sp > bud;
-    h += `<div style="display:grid;grid-template-columns:160px 1fr 90px;gap:10px;align-items:center">
-      <span style="font-size:12px;color:var(--text2);text-align:right">${t.label}</span>
-      <div style="position:relative;height:8px;background:var(--bg4);border-radius:4px;overflow:hidden">
-        <div style="position:absolute;height:100%;width:${budPct.toFixed(1)}%;background:${t.color}22;border-radius:4px"></div>
-        <div style="position:absolute;height:100%;width:${spPct.toFixed(1)}%;background:${over?'#ef4444':t.color};border-radius:4px"></div>
-      </div>
-      <div style="text-align:right">
-        <span style="font-size:12px;font-family:'Figtree',monospace;color:${over?'var(--red)':'var(--text2)'}">${fmt(bud)}</span>
-        ${sp>0?`<span style="font-size:10px;color:${over?'var(--red)':'var(--text3)'};margin-left:4px">(${fmt(sp)})</span>`:''}
-      </div>
-    </div>`;
-  });
-
-  const allocPct = Math.min(100, (inc - Math.max(0, remaining)) / inc * 100);
-  h += `<div style="border-top:1px dashed var(--border);margin:4px 0 4px 168px"></div>`;
-  h += `<div style="display:grid;grid-template-columns:160px 1fr 90px;gap:10px;align-items:center">
-    <span style="font-size:12px;font-weight:600;color:${remaining<0?'var(--red)':remaining===0?'var(--green)':'var(--amber)'};text-align:right">${remaining<0?'⚠️ Excesso':'✦ Não alocado'}</span>
-    <div style="height:8px;background:${remaining<0?'#fecaca':remaining===0?'#bbf7d0':'#fde68a'};border-radius:4px;overflow:hidden">
-      <div style="height:100%;width:${Math.min(100,Math.abs(remaining)/inc*100).toFixed(1)}%;background:${remaining<0?'var(--red)':remaining===0?'var(--green)':'var(--amber)'}"></div>
-    </div>
-    <span style="font-size:12px;font-family:'Figtree',monospace;font-weight:600;color:${remaining<0?'var(--red)':remaining===0?'var(--green)':'var(--amber)'};text-align:right">${remaining<0?'-':''}${fmt(Math.abs(remaining))}</span>
-  </div>`;
-  h += '</div>';
-  el.innerHTML = h;
-}
-
-function renderBudgetTypeSummary() {
-  const el = document.getElementById('budget-type-summary');
-  const unallocEl = document.getElementById('budget-unalloc-label');
-  if (!el) return;
-  const inc = totalIncome();
-  const types = ['fixed','debt','needs','wants','savings','provision'];
-  let h = '';
-  let totalBud = 0;
-  types.forEach(t => {
-    const bud = totalByType(t);
-    const sp = spentByType(t);
-    const pct = inc > 0 ? Math.round(bud/inc*100) : 0;
-    totalBud += bud;
-    h += `<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)">
-      <div style="display:flex;align-items:center;gap:8px">
-        <span style="width:8px;height:8px;border-radius:50%;background:${typeColor(t)};flex-shrink:0"></span>
-        <span style="font-size:13px">${typeLabel(t)}</span>
-        <span style="font-size:10px;background:${typeLightColor(t)};color:${typeColor(t)};padding:1px 6px;border-radius:20px;font-weight:600">${pct}%</span>
-      </div>
-      <div style="text-align:right">
-        <span style="font-size:13px;font-weight:600;font-family:'Figtree',monospace">${fmt(bud)}</span>
-        ${sp>0?`<div style="font-size:10px;color:var(--text3)">gasto: ${fmt(sp)}</div>`:''}
-      </div>
-    </div>`;
-  });
-  const unalloc = inc - totalBud;
-  if (unalloc !== 0) {
-    h += `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
-      <span style="font-size:13px;color:${unalloc<0?'var(--red)':'var(--amber)'}">Não alocado</span>
-      <span style="font-size:13px;font-weight:600;font-family:'Figtree',monospace;color:${unalloc<0?'var(--red)':'var(--amber)'}">${unalloc<0?'-':''}${fmt(Math.abs(unalloc))}</span>
-    </div>`;
-  }
-  h += `<div style="display:flex;justify-content:space-between;padding:10px 0 0">
-    <span style="font-size:12px;font-weight:600;color:var(--text3)">TOTAL ALOCADO</span>
-    <span style="font-size:14px;font-weight:700;font-family:'Figtree',monospace">${fmt(totalBud)}</span>
-  </div>`;
-  el.innerHTML = h;
-  if (unallocEl) unallocEl.textContent = unalloc <= 0 ? '✓ 100% alocado' : fmt(unalloc) + ' livre';
+  document.getElementById('income-list').innerHTML = md().income.map(i => `<div class="line">
+      <input class="inl grow" type="text" value="${esc(i.label)}" aria-label="Nome da renda" onchange="getIncome(${i.id}).label=this.value;autoSave()">
+      <span class="money">$<input class="inl" type="number" value="${i.amount}" min="0" aria-label="Valor de ${esc(i.label)}" onchange="getIncome(${i.id}).amount=+this.value;render();autoSave()"></span>
+      <button class="del-btn" onclick="removeIncome(${i.id})" aria-label="Remover ${esc(i.label)}">×</button>
+    </div>`).join('');
+  document.getElementById('income-total-label').textContent = fmt(totalIncome());
 }
 
 
 
 
 
-function renderBudgetSinkingCard() {
-  const el = document.getElementById('budget-sinking-card');
-  if (!el) return;
-  const c = caixinhaUntil(currentMonth), inc = totalIncome();
-  const pct = inc > 0 ? Math.round(c.entrou/inc*100) : 0;
-  const use = c.entrou > 0 ? Math.min(100, c.saiu/c.entrou*100) : (c.saiu>0?100:0);
-  el.innerHTML = `<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:16px 20px">
-    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-      <span style="font-size:13px;font-weight:600;color:#92400e">🐷 Caixinha (Sinking Funds)</span>
-      <span style="font-size:10px;background:#fef3c7;color:#b45309;padding:2px 7px;border-radius:20px;font-weight:600">${pct}% do income</span>
-      <button onclick="showTab('provisions')" style="margin-left:auto;font-size:11px;padding:3px 10px;border-radius:6px;border:1px solid #f59e0b;background:transparent;color:#b45309;cursor:pointer;font-weight:500">Ver detalhes →</button>
-    </div>
-    <div style="height:6px;background:#fef3c7;border-radius:3px;overflow:hidden;margin-bottom:8px"><div style="height:100%;width:${use.toFixed(0)}%;background:${c.saiu>c.entrou?'#dc2626':'#f59e0b'}"></div></div>
-    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12px;color:#92400e">
-      <span>Este mês: <strong>${fmt(c.saiu)}</strong> de ${fmt(c.entrou)}</span><span>Disponível: <strong>${fmt(c.saldo)}</strong></span>
-    </div>
-  </div>`;
-}
 
+
+
+
+
+// Topo do Orcamento: o que falta orcar e uma barra unica com o destino da renda
 function renderBudgetOverview() {
-  renderBudgetSinkingCard();
-  renderBudgetOverviewBanner();
-  renderBudgetMetrics();
-  renderBudgetPieChart();
-  renderBudgetSummaryChart();
-  renderBudgetWaterfall();
-  renderBudgetTypeSummary();
+  const inc = totalIncome(), bud = md().budget.reduce((s,b)=>s+(+b.budget||0),0), free = Math.round(inc - bud);
+  document.getElementById('budget-hero').innerHTML = heroHtml(
+    free < 0 ? 'Orçado acima da renda' : free === 0 ? 'Toda a renda tem destino' : 'Renda sem destino', fmt(free),
+    `${fmt(bud)} orçados de ${fmt(inc)}`, free < 0);
+  const types = TYPES.map(t => ({ name:typeLabel(t), color:typeColor(t), value:totalByType(t) }));
+  if (free > 0) types.push({ name:'Sem destino', color:'var(--bg4)', value:free });
+  document.getElementById('budget-alloc').innerHTML = splitBar(types, Math.max(inc, bud));
 }
 
+// Categorias por tipo. O valor orcado edita direto; nome, tipo e remover ficam no ⋯
 function renderBudgetList() {
-  const TYPE_ORDER = {debt:0, fixed:1, savings:2, needs:3, provision:4, wants:5};
-  const sorted = [...md().budget].sort((a,b) => (TYPE_ORDER[a.type]??9) - (TYPE_ORDER[b.type]??9));
-  let h = '';
-  sorted.forEach(b => {
-    const sp = spentForCat(b.id);
-    const bal = (+b.budget||0) - sp;
-    const over = bal < 0;
-    h += `<div class="tbl-row">
-      <div style="display:flex;align-items:center;gap:4px;min-width:0">
-        <span style="flex:1;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${esc(b.name)}">${catLabel(b.id, b.name)}</span>
-        <button class="rename-btn" onclick="renameBudget(${b.id})" title="Renomear">⋯</button>
-      </div>
-      <select onchange="getBudget(${b.id}).type=this.value;render();autoSave()">
-        ${['fixed','debt','needs','wants','savings','provision'].map(t=>`<option value="${t}"${b.type===t?' selected':''}>${typeLabel(t)}</option>`).join('')}
-      </select>
-      <input type="number" value="${b.budget}" min="0" onchange="getBudget(${b.id}).budget=+this.value;render();autoSave()">
-      <span class="budget-spent-col" style="font-family:'Figtree',monospace;font-size:12px;color:var(--text2)">${fmt(sp)}</span>
-      <span class="budget-bal-col" style="font-family:'Figtree',monospace;font-size:12px;color:${over?'var(--red)':bal>0?'var(--green)':'var(--text3)'}">${over?'-':''}${fmt(Math.abs(bal))}</span>
-      <button class="del-btn" onclick="removeBudget(${b.id})">×</button>
-    </div>`;
-  });
-  document.getElementById('budget-list').innerHTML = h;
+  document.getElementById('budget-list').innerHTML = TYPES.map(t => {
+    const list = md().budget.filter(b => b.type === t);
+    if (!list.length) return '';
+    return `<div class="cat-group"><div class="ov-head"><h3>${typeLabel(t)}</h3><span>${fmt(spentByType(t))} de ${fmt(totalByType(t))}</span></div>${list.map(budgetRow).join('')}</div>`;
+  }).join('') || '<div class="empty">Nenhuma categoria neste mês. Toque em "+ Categoria".</div>';
 }
+function budgetRow(b) {
+  const sp = spentForCat(b.id), bud = +b.budget||0, left = Math.round(bud - sp), over = b.type !== 'savings' && sp - bud > Math.max(5, bud*0.02);
+  const pct = bud > 0 ? clamp(sp/bud*100,0,100) : sp > 0 ? 100 : 0, open = window._catOpen === b.id;
+  const note = !sp ? 'nada lançado' : b.type === 'savings' ? `${fmt(sp)} guardados` : over ? `passou ${fmt(left)}` : left <= 0 ? 'usado por completo' : `sobram ${fmt(left)}`;
+  return `<div class="cat"><div class="line">
+      <span class="tx-main"><span class="tx-name">${esc(b.name)}</span><span class="tx-cat${over?' bad':''}">${note}</span></span>
+      <span class="money">$<input class="inl" type="number" value="${b.budget}" min="0" aria-label="Orçado em ${esc(b.name)}" onchange="getBudget(${b.id}).budget=+this.value;render();autoSave()"></span>
+      <button type="button" class="more" aria-expanded="${open}" aria-label="Editar ${esc(b.name)}" onclick="toggleRow('_catOpen',${b.id},renderBudgetList)">⋯</button></div>
+    <div class="thin"><div style="width:${pct.toFixed(0)}%;background:${over?'#e08f7d':typeColor(b.type)}"></div></div>
+    ${open ? `<div class="edit"><button class="btn btn-sm" onclick="renameBudget(${b.id})">Renomear</button>
+      <select aria-label="Tipo de ${esc(b.name)}" onchange="getBudget(${b.id}).type=this.value;render();autoSave()">${TYPES.map(t=>`<option value="${t}"${b.type===t?' selected':''}>${typeLabel(t)}</option>`).join('')}</select>
+      <button class="btn btn-sm" onclick="openCatTx(${b.id})">Ver gastos</button><button class="btn btn-sm danger" onclick="removeBudget(${b.id})">Remover</button></div>` : ''}</div>`;
+}
+// Abre ou fecha a edicao de uma linha (uma por vez)
+function toggleRow(key, id, draw) { window[key] = window[key] === id ? null : id; draw(); }
 
 function renderTxTimeline() {
   destroyChart('tx-timeline');
@@ -302,32 +113,19 @@ function renderTxTimeline() {
       responsive: true, maintainAspectRatio: false,
       plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` Acumulado: ${fmt(ctx.parsed.y)}` } } },
       scales: {
-        x: { grid: { display: false }, ticks: { font: { family: 'Figtree', size: 10 }, color: '#a8a8a2' } },
-        y: { grid: { color: '#f0f0ee' }, ticks: { font: { family: 'Figtree', size: 10 }, color: '#a8a8a2', callback: v => '$'+v } }
+        x: { grid: { display: false }, ticks: { font: { family: 'Figtree', size: 10 }, color: '#737a90' } },
+        y: { grid: { color: '#e6e9f0' }, ticks: { font: { family: 'Figtree', size: 10 }, color: '#737a90', callback: v => '$'+v } }
       }
     }
   });
 }
 
 function renderTopCats() {
-  const cats = md().budget.map(b => ({...b, spent: spentForCat(b.id)})).filter(b=>b.spent>0).sort((a,b)=>b.spent-a.spent);
-  const maxSpent = cats[0]?.spent || 1;
-  let h = '';
-  if (cats.length === 0) { h = '<div class="empty">Sem gastos ainda</div>'; }
-  cats.slice(0,8).forEach(b => {
-    const pct = Math.round(b.spent/maxSpent*100);
-    h += `<div style="margin-bottom:10px">
-      <div style="display:flex;justify-content:space-between;margin-bottom:4px">
-        <span style="font-size:12px;font-weight:500">${esc(b.name)}</span>
-        <span style="font-size:12px;font-family:'Figtree',monospace;color:var(--text2)">${fmt(b.spent)}</span>
-      </div>
-      <div style="height:5px;background:var(--bg4);border-radius:3px;overflow:hidden">
-        <div style="height:100%;width:${pct}%;background:${typeColor(b.type)};border-radius:3px;transition:width .4s"></div>
-      </div>
-    </div>`;
-  });
-  document.getElementById('top-cats').innerHTML = h;
-  document.getElementById('tx-count').textContent = md().transactions.length + ' transações';
+  const cats = md().budget.map(b => ({b, spent:spentForCat(b.id)})).filter(x=>x.spent>0).sort((x,y)=>y.spent-x.spent).slice(0,8);
+  document.getElementById('top-cats').innerHTML = cats.map(({b,spent}) => `<div class="top-cat"><span>${esc(b.name)}</span><span>${fmt(spent)}</span>
+    <div class="thin"><div style="width:${Math.round(spent/cats[0].spent*100)}%;background:${catColor(b)}"></div></div></div>`).join('') || '<div class="empty">Sem gastos ainda</div>';
+  const n = md().transactions.length;
+  document.getElementById('tx-hero').innerHTML = heroHtml('Lançado no mês', fmt(sumAmounts(md().transactions)), n === 1 ? '1 gasto, contando contas e savings' : `${n} gastos, contando contas e savings`);
 }
 
 function renderTxList() {
@@ -345,8 +143,8 @@ function renderTxList() {
   let h = '';
   if (sorted.length === 0) {
     h = txCatFilter
-      ? '<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12h8M8 8h5"/></svg>Nenhum gasto nessa categoria neste mês</div>'
-      : '<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12h8M8 8h5"/></svg>Nenhum gasto ainda. Clique em "+ Adicionar gasto"</div>';
+      ? '<div class="empty">Nenhum gasto nessa categoria neste mês</div>'
+      : '<div class="empty">Nenhum gasto ainda. Clique em "+ Adicionar gasto"</div>';
   }
   // Lista por dia; tocar em um gasto abre a edicao
   let day = '';
@@ -359,88 +157,43 @@ function renderTxList() {
       h += `<div class="tx-day"><span>${esc(label)}</span><span>${qaMoney(total)}</span></div>`;
     }
     h += `<button type="button" class="tx-item" onclick="openQuickAdd({id:${tx.id}})" aria-label="Editar ${esc(tx.desc||cat.name)}, ${qaMoney(tx.amount)}">
-      <span class="tx-em">${CAT_EMOJI[cat.id]||'•'}</span>
+      <span class="dot" style="background:${catColor(cat)}"></span>
       <span class="tx-main"><span class="tx-name">${esc(tx.desc||cat.name)}</span>${tx.desc?`<span class="tx-cat">${esc(cat.name)}</span>`:''}</span>
       <span class="tx-amt${+tx.amount?'':' zero'}">${+tx.amount?qaMoney(tx.amount):'sem valor'}</span>
     </button>`;
   });
   const countEl = document.getElementById('tx-count');
-  if (countEl) countEl.textContent = txCatFilter ? `${sorted.length} de ${all.length} transações` : all.length + ' transações';
+  if (countEl) countEl.textContent = txCatFilter ? `${sorted.length} de ${all.length}, ${qaMoney(sumAmounts(sorted))}` : `${all.length} no mês`;
 
   document.getElementById('tx-list').innerHTML = h;
 }
 
 function renderSavingsMetrics() {
-  const total = savings.wallets.reduce((s,w)=>s+(+w.amount||0),0);
-  const retirementTotal = savings.wallets.filter(w=>['TFSA','Canada Life','Aposentadoria','RRP'].some(k=>w.name.includes(k))).reduce((s,w)=>s+(+w.amount||0),0);
-  const activeGoals = savings.goals.filter(g=>!isRetired(g.id,currentMonth));
-  const monthlyAllocated = totalByType('savings');
-  const income = totalIncome();
-  const savePct = income>0?Math.round(monthlyAllocated/income*100):0;
-
-  // Wealthsimple Cash = wallets que ficam na cash account
-  const wsCashIds = [50, 51, 1002, 1006, 1010, 1000, 3066];
-  const wsCashTotal = savings.wallets
-    .filter(w => wsCashIds.includes(w.id))
-    .reduce((s,w)=>s+(+w.amount||0),0);
-
-  document.getElementById('savings-metrics').innerHTML = `
-    <div class="metric"><div class="lbl">Total guardado</div><div class="val" style="color:var(--green)">${fmt(total)}</div><div class="sub">em todas as contas</div></div>
-    <div class="metric"><div class="lbl">Para aposentadoria</div><div class="val" style="color:#7c3aed">${fmt(retirementTotal)}</div><div class="sub">TFSA + Canada Life</div></div>
-    <div class="metric"><div class="lbl">Wealthsimple Cash</div><div class="val" style="color:#0ea5e9">${fmt(wsCashTotal)}</div><div class="sub">Emergency · Baby · BR · Dental · College</div></div>
-    <div class="metric"><div class="lbl">Alocado/mês</div><div class="val">${fmt(monthlyAllocated)}</div><div class="sub">${savePct}% da renda</div></div>
-    <div class="metric"><div class="lbl">Metas ativas</div><div class="val">${activeGoals.length}</div><div class="sub">${activeGoals.filter(g=>{const p=g.target>0?goalSaved(g)/g.target:0;return p>=1;}).length} concluídas</div></div>
-  `;
+  const sum = ws => ws.reduce((s,w)=>s+(+w.amount||0),0);
+  const retire = sum(savings.wallets.filter(w=>['TFSA','Canada Life','Aposentadoria','RRP'].some(k=>w.name.includes(k))));
+  const total = sum(savings.wallets);
+  document.getElementById('savings-hero').innerHTML = heroHtml('Total guardado', fmt(total), `${fmt(retire)} para aposentadoria e ${fmt(total-retire)} para as outras metas`);
 }
 
-function renderWalletPie() {
-  destroyChart('wallet-pie');
-  const ws = savings.wallets.filter(w=>w.amount>0);
-  if (ws.length === 0) return;
-  const colors = ['#3b82f6','#8b5cf6','#22c55e','#f59e0b','#ef4444','#06b6d4','#ec4899','#14b8a6','#f97316','#84cc16','#a78bfa'];
-  const ctx = document.getElementById('chart-wallet-pie').getContext('2d');
-  charts['wallet-pie'] = new Chart(ctx, {
-    type: 'doughnut',
-    data: {
-      labels: ws.map(w=>w.name.length>22?w.name.slice(0,22)+'…':w.name),
-      datasets: [{ data: ws.map(w=>w.amount), backgroundColor: colors.slice(0,ws.length), borderWidth: 2, borderColor: '#fff', hoverOffset: 4 }]
-    },
-    options: { responsive: true, maintainAspectRatio: false, cutout: '58%',
-      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${fmt(ctx.parsed)}` } } } }
-  });
+const WALLET_COLORS = ['#a9c1e4','#c3b5e0','#a9ccb1','#e3cb92','#e3a99b','#9fcaca','#dbb9cc','#c5cb9b'];
+function walletList() { return savings.wallets.filter(w => +w.amount || !isRetired(w.id,currentMonth)); }
+function renderWalletBar() {
+  const ws = walletList().map((w,i) => ({ name:w.name, color:WALLET_COLORS[i % WALLET_COLORS.length], value:+w.amount||0 }));
+  document.getElementById('wallet-bar').innerHTML = splitBar(ws, ws.reduce((s,w)=>s+w.value,0), true);
 }
 
-// Sum of all deposits made to a linked savings category across ALL months
 function renderWallets() {
-  let h = '';
-  const colors = ['#3b82f6','#8b5cf6','#22c55e','#f59e0b','#ef4444','#06b6d4','#ec4899','#14b8a6','#f97316','#84cc16','#a78bfa'];
-  // Sync linked wallet amounts before rendering
   savings.wallets.forEach(w => { w.amount = walletBalance(w); });
-  savings.wallets.forEach((w,i) => {
-    if (isRetired(w.id,currentMonth) && !(+w.amount)) return;  // encerrada e zerada
-    const color = colors[i % colors.length];
-    const total = savings.wallets.reduce((s,x)=>s+(+x.amount||0),0);
-    const pct = total>0?Math.round((+w.amount||0)/total*100):0;
-    const linked = !!w.linkId;
-    h += `<div class="wallet-row">
-      <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:0">
-        <span style="width:8px;height:8px;border-radius:50%;background:${color};flex-shrink:0"></span>
-        <span class="wallet-name" style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${esc(w.name)}">${walletLabel(w.id, w.name)}</span>
-        ${linked?'<span title=\"Vinculado ao orçamento\" style=\"font-size:11px\">🔗</span>':''}
-        <button class="rename-btn" onclick="renameWallet(${w.id})" title="Renomear">⋯</button>
-        <span style="font-size:10px;color:var(--text3);font-family:'Figtree',monospace">${pct}%</span>
-      </div>
-      <div style="display:flex;align-items:center;gap:6px">
-        <input class="wallet-amt" type="number" value="${w.amount}" min="0" style="width:100px;text-align:right${linked?';color:'+color+';font-weight:600':''}" onchange="setWalletManual(${w.id}, +this.value)" title="${linked?'Vinculado ao orçamento — mas você pode ajustar manualmente':'Editável'}">
-        <button class="del-btn" onclick="removeWallet(${w.id})">×</button>
-      </div>
-    </div>`;
-  });
   const total = savings.wallets.reduce((s,w)=>s+(+w.amount||0),0);
-  document.getElementById('wallet-list').innerHTML = h;
+  document.getElementById('wallet-list').innerHTML = walletList().map((w,i) => {
+    const open = window._walletOpen === w.id, pct = total > 0 ? Math.round((+w.amount||0)/total*100) : 0;
+    return `<div class="cat"><div class="line"><span class="dot" style="background:${WALLET_COLORS[i % WALLET_COLORS.length]}"></span>
+      <span class="tx-main"><span class="tx-name">${esc(w.name)}</span><span class="tx-cat">${pct}% do total${w.linkId?', soma sozinha':', valor manual'}</span></span>
+      <span class="money">$<input class="inl" type="number" value="${w.amount}" min="0" aria-label="Saldo de ${esc(w.name)}" onchange="setWalletManual(${w.id}, +this.value)"></span>
+      <button type="button" class="more" aria-expanded="${open}" aria-label="Editar ${esc(w.name)}" onclick="toggleRow('_walletOpen',${w.id},renderWallets)">⋯</button></div>
+      ${open ? `<div class="edit"><button class="btn btn-sm" onclick="renameWallet(${w.id})">Renomear</button><button class="btn btn-sm danger" onclick="removeWallet(${w.id})">Remover</button></div>` : ''}</div>`;
+  }).join('');
   document.getElementById('wallet-total').textContent = fmt(total);
-  const lbl = document.getElementById('wallet-total-label');
-  if(lbl) lbl.textContent = savings.wallets.length + ' contas';
 }
 function renderRecommendations() {
   const el = document.getElementById('recommendations');
@@ -502,9 +255,8 @@ function renderRecommendations() {
   // Mostra só as 3 recomendações mais relevantes (compacto)
   let h = '<div style="display:flex;flex-direction:column;gap:8px">';
   recs.slice(0,3).forEach(r => {
-    h += `<div style="display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.45;color:var(--text2)">
-      <span style="font-size:13px;flex-shrink:0">${r.icon}</span>
-      <span>${r.text}</span>
+    h += `<div style="display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.5;color:var(--text)">
+            <span>${r.text}</span>
     </div>`;
   });
   h += '</div>';
@@ -545,75 +297,75 @@ function renderRetirementProjection() {
   const pct = Math.min(100, target > 0 ? Math.round(totalProjected/target*100) : 0);
 
   const items = [
-    {label:'Canada Life RRP', value: rrpFv, note:`${fmt(rrpMonthly)}/mês × 28 anos @ 6%`, color:'#8b5cf6'},
-    {label:'TFSA VGRO (ambos)', value: tfsaFv, note:`${fmt(tfsaNow)} atual + ${fmt(tfsaMonthly)}/mês @ 6%`, color:'#3b82f6'},
-    {label:'Canada Life atual crescendo', value: clFv, note:`${fmt(clNow)} atual @ 6%`, color:'#22c55e'},
-    {label:'Investimentos extras', value: extraFv, note:`${fmt(extra1)}/mês fase 2 + ${fmt(extra2)}/mês fase 3`, color:'#f59e0b'},
+    {label:'Canada Life RRP', value: rrpFv, note:`${fmt(rrpMonthly)}/mês × 28 anos @ 6%`, color:'#c3b5e0'},
+    {label:'TFSA VGRO (ambos)', value: tfsaFv, note:`${fmt(tfsaNow)} atual + ${fmt(tfsaMonthly)}/mês @ 6%`, color:'#a9c1e4'},
+    {label:'Canada Life atual crescendo', value: clFv, note:`${fmt(clNow)} atual @ 6%`, color:'#a9ccb1'},
+    {label:'Investimentos extras', value: extraFv, note:`${fmt(extra1)}/mês fase 2 + ${fmt(extra2)}/mês fase 3`, color:'#e3cb92'},
   ];
 
   let h = `
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:20px;margin-bottom:16px">
     <div>
-      <div style="font-size:12px;color:#6b7280;margin-bottom:6px">Projeção em 28 anos</div>
-      <div style="font-size:28px;font-weight:700;color:#15803d;font-family:'Figtree',monospace;letter-spacing:-1px">${fmt(totalProjected)}</div>
-      <div style="font-size:12px;color:#6b7280;margin-top:4px">de ${fmt(target)} necessários</div>
-      <div style="margin-top:10px;height:8px;background:#dcfce7;border-radius:4px;overflow:hidden">
-        <div style="height:100%;width:${pct}%;background:#22c55e;border-radius:4px;transition:width .5s"></div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:6px">Projeção em 28 anos</div>
+      <div style="font-size:34px;font-weight:600;color:var(--text);font-family:'Figtree',monospace;letter-spacing:-1px">${fmt(totalProjected)}</div>
+      <div style="font-size:13px;color:var(--text2);margin-top:4px">de ${fmt(target)} necessários</div>
+      <div style="margin-top:10px;height:8px;background:var(--bg4);border-radius:4px;overflow:hidden">
+        <div style="height:100%;width:${pct}%;background:#7288b3;border-radius:4px;transition:width .5s"></div>
       </div>
-      <div style="font-size:11px;color:#16a34a;margin-top:4px;font-weight:600">${pct}% do caminho</div>
+      <div style="font-size:13px;color:var(--text2);margin-top:4px;font-weight:600">${pct}% do caminho</div>
     </div>
     <div>
-      <div style="font-size:12px;color:#6b7280;margin-bottom:8px">Composição do portfólio</div>
-      ${items.map(x=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #dcfce7">
-        <div><span style="display:inline-block;width:8px;height:8px;background:${x.color};border-radius:50%;margin-right:6px"></span><span style="font-size:12px;color:#374151">${x.label}</span><br><span style="font-size:10px;color:#9ca3af;margin-left:14px">${x.note}</span></div>
-        <span style="font-size:12px;font-weight:600;font-family:'Figtree',monospace;color:${x.color};white-space:nowrap">${fmt(x.value)}</span>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:8px">Composição do portfólio</div>
+      ${items.map(x=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--border)">
+        <div><span style="display:inline-block;width:8px;height:8px;background:${x.color};border-radius:50%;margin-right:6px"></span><span style="font-size:13px;color:var(--text2)">${x.label}</span><br><span style="font-size:13px;color:var(--text2);margin-left:14px">${x.note}</span></div>
+        <span style="font-size:13px;font-weight:600;white-space:nowrap">${fmt(x.value)}</span>
       </div>`).join('')}
     </div>
   </div>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:10px;background:#dcfce7;border-radius:8px;padding:12px;margin-top:4px">
-    <div style="text-align:center"><div style="font-size:10px;color:#166534;text-transform:uppercase;letter-spacing:.06em;font-weight:600">Gap restante</div><div style="font-size:16px;font-weight:700;color:${gap>0?'#dc2626':'#16a34a'};font-family:'Figtree',monospace">${gap>0?fmt(gap):'✓ OK'}</div></div>
-    <div style="text-align:center"><div style="font-size:10px;color:#166534;text-transform:uppercase;letter-spacing:.06em;font-weight:600">Renda mensal aposentadoria</div><div style="font-size:16px;font-weight:700;color:#15803d;font-family:'Figtree',monospace">${fmt(+plan.incomeMonthly||0)}</div></div>
-    <div style="text-align:center"><div style="font-size:10px;color:#166534;text-transform:uppercase;letter-spacing:.06em;font-weight:600">Anos até aposentadoria</div><div style="font-size:16px;font-weight:700;color:#15803d;font-family:'Figtree',monospace">28 anos</div></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:10px;padding:12px 0;margin-top:4px">
+    <div style="text-align:center"><div style="font-size:13px;color:var(--text2);font-weight:600">Gap restante</div><div style="font-size:16px;font-weight:600;color:${gap>0?'var(--red)':'var(--green)'};font-family:'Figtree',monospace">${gap>0?fmt(gap):'✓ OK'}</div></div>
+    <div style="text-align:center"><div style="font-size:13px;color:var(--text2);font-weight:600">Renda mensal aposentadoria</div><div style="font-size:16px;font-weight:600;color:var(--text);font-family:'Figtree',monospace">${fmt(+plan.incomeMonthly||0)}</div></div>
+    <div style="text-align:center"><div style="font-size:13px;color:var(--text2);font-weight:600">Anos até aposentadoria</div><div style="font-size:16px;font-weight:600;color:var(--text);font-family:'Figtree',monospace">28 anos</div></div>
   </div>
-  <div style="margin-top:12px;padding:12px 14px;background:#eff6ff;border-radius:8px;border-left:3px solid #3b82f6">
-    <div style="font-size:12px;font-weight:700;color:#1e40af;margin-bottom:8px">💡 Recomendações</div>
-    <div style="display:flex;flex-direction:column;gap:7px;font-size:12.5px;color:#374151;line-height:1.5">
-      <div>📈 <strong>VGRO</strong> (80/20) é bom para 28 anos. Após os 40, considere migrar parte para <strong>XBAL</strong> (60/40).</div>
-      <div>🍁 <strong>CPP + OAS</strong> do governo somam ~<strong>$3.300-3.900/mês</strong> para o casal a partir dos 65 (extra além dos seus investimentos).</div>
-      <div>🇧🇷 Acordo Brasil-Canadá (2014): o CPP acumulado pode ser recebido no Brasil se voltarem. Nada se perde.</div>
+  <div style="margin-top:12px;padding:18px 0 0;border-top:1px solid var(--border)">
+    <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:8px">Recomendações</div>
+    <div style="display:flex;flex-direction:column;gap:7px;font-size:14px;color:var(--text2);line-height:1.5">
+      <div><strong>VGRO</strong> (80/20) é bom para 28 anos. Após os 40, considere migrar parte para <strong>XBAL</strong> (60/40).</div>
+      <div><strong>CPP + OAS</strong> do governo somam ~<strong>$3.300-3.900/mês</strong> para o casal a partir dos 65 (extra além dos seus investimentos).</div>
+      <div>Acordo Brasil-Canadá (2014): o CPP acumulado pode ser recebido no Brasil se voltarem. Nada se perde.</div>
     </div>
-    <div style="margin-top:8px;font-size:10px;color:#6b7280;font-style:italic">Estimativas. Veja seu CPP real no My Service Canada Account.</div>
+    <div style="margin-top:8px;font-size:13px;color:var(--text2);font-style:italic">Estimativas. Veja seu CPP real no My Service Canada Account.</div>
   </div>
 
   <!-- PLANO POR FAIXA ETÁRIA -->
-  <div style="margin-top:14px;padding:14px 16px;background:#faf5ff;border-radius:10px;border-left:3px solid #8b5cf6">
-    <div style="font-size:13px;font-weight:700;color:#6b21a8;margin-bottom:10px">🗓️ O que fazer em cada fase</div>
-    <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;color:#374151;line-height:1.55">
+  <div style="margin-top:14px;padding:18px 0 0;border-top:1px solid var(--border)">
+    <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:10px">O que fazer em cada fase</div>
+    <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;color:var(--text2);line-height:1.55">
 
-      <div style="padding-bottom:9px;border-bottom:1px solid #ede9fe">
-        <strong style="color:#6b21a8">Agora → 35 anos · Acumular no automático</strong><br>
+      <div style="padding-bottom:9px;border-bottom:1px solid var(--border)">
+        <strong style="color:var(--text)">Agora → 35 anos · Acumular no automático</strong><br>
         • Maximizar o <strong>TFSA</strong> primeiro (limite 2027: $7.500 cada, confirme seu espaço no My CRA). Prioridade sobre RRSP enquanto a renda for média — retirada tax-free e sem afetar OAS no futuro.<br>
         • Manter <strong>VGRO</strong> (80/20) — horizonte longo, deixa render.<br>
         • Continuar o <strong>Canada Life RRP</strong> (pega o match do empregador = dinheiro grátis).<br>
         • Construir o fundo de emergência até a meta.
       </div>
 
-      <div style="padding-bottom:9px;border-bottom:1px solid #ede9fe">
-        <strong style="color:#6b21a8">35 → 45 anos · Otimizar impostos</strong><br>
+      <div style="padding-bottom:9px;border-bottom:1px solid var(--border)">
+        <strong style="color:var(--text)">35 → 45 anos · Otimizar impostos</strong><br>
         • Quando a renda subir, começar a usar o <strong>RRSP</strong> nos anos de renda mais alta (reduz imposto hoje).<br>
         • Se pensarem em casa própria: <strong>FHSA</strong> (First Home Savings Account) combina vantagens de RRSP + TFSA.<br>
         • Revisar alocação: após os 40, considerar migrar 20-30% do VGRO para <strong>XBAL</strong> (60/40) — menos risco.
       </div>
 
-      <div style="padding-bottom:9px;border-bottom:1px solid #ede9fe">
-        <strong style="color:#6b21a8">45 → 55 anos · Reta final da acumulação</strong><br>
+      <div style="padding-bottom:9px;border-bottom:1px solid var(--border)">
+        <strong style="color:var(--text)">45 → 55 anos · Reta final da acumulação</strong><br>
         • Maximizar aportes — são os anos de maior renda e maior poder de composição.<br>
         • Reduzir risco gradualmente (mais renda fixa conforme se aproxima dos 55).<br>
         • Confirmar tempo de residência no Canadá: <strong>20 anos</strong> garantem OAS cheia mesmo morando fora depois.
       </div>
 
       <div>
-        <strong style="color:#6b21a8">55+ · Aposentadoria e retiradas</strong><br>
+        <strong style="color:var(--text)">55+ · Aposentadoria e retiradas</strong><br>
         • Aposentando aos 55: viver do TFSA/investimentos até os benefícios do governo começarem.<br>
         • CPP pode começar dos 60 aos 70 (quanto mais tarde, maior o valor). OAS aos 65.<br>
         • Converter <strong>RRSP → RRIF até os 71 anos</strong> (obrigatório). Fazer retiradas pequenas cedo evita imposto alto depois.<br>
@@ -623,9 +375,9 @@ function renderRetirementProjection() {
   </div>
 
   <!-- DOCUMENTAÇÃO A JUNTAR AGORA -->
-  <div style="margin-top:12px;padding:14px 16px;background:#f0fdf4;border-radius:10px;border-left:3px solid #22c55e">
-    <div style="font-size:13px;font-weight:700;color:#15803d;margin-bottom:10px">📂 Documentação para juntar desde já</div>
-    <div style="font-size:12px;color:#374151;line-height:1.7">
+  <div style="margin-top:12px;padding:18px 0 0;border-top:1px solid var(--border)">
+    <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:10px">Documentação para juntar desde já</div>
+    <div style="font-size:13px;color:var(--text2);line-height:1.7">
       Guardar isso agora evita dor de cabeça daqui a décadas (especialmente pela saída fiscal do Brasil):<br><br>
       • <strong>Registros de contribuição CPP</strong> — criar conta no <strong>My Service Canada Account</strong> e salvar o extrato anual. Comprova quanto vocês acumularam.<br>
       • <strong>Notice of Assessment (NOA)</strong> da CRA de cada ano — guardar todos. Provam renda e espaço de contribuição de RRSP/TFSA.<br>
@@ -634,88 +386,41 @@ function renderRetirementProjection() {
       • <strong>Documentos da saída fiscal do Brasil</strong> — a Declaração de Saída Definitiva e o comprovante. Importantes se um dia acionarem o acordo Brasil-Canadá.<br>
       • <strong>Tempo de contribuição no INSS (Brasil)</strong>, se houver — o acordo permite somar os períodos dos dois países.
     </div>
-    <div style="margin-top:8px;font-size:10px;color:#16a34a;font-style:italic">Dica: crie uma pasta digital "Aposentadoria" e salve um PDF por ano de cada item.</div>
+    <div style="margin-top:8px;font-size:13px;color:var(--text2);font-style:italic">Dica: crie uma pasta digital "Aposentadoria" e salve um PDF por ano de cada item.</div>
   </div>`;
   retEl.innerHTML = h;
 }
 
 function renderGoals() {
-  let h = '';
-  const priorityOrder = savings.goals.filter(g=>!isRetired(g.id,currentMonth)).sort((a,b)=>(a.priority??99)-(b.priority??99));
-  priorityOrder.forEach(g => {
-    const saved = goalSaved(g);
-    const noTarget = !g.target || g.target <= 0;  // metas sem alvo fixo (RRSP, caixinha)
-    const pct = g.target>0 ? clamp(saved/g.target*100,0,100) : 0;
-    const barColor = pct>=100?'#22c55e':pct>=60?'#3b82f6':'#8b5cf6';
-    const urgency = g.deadline ? (() => {
-      const d = new Date(g.deadline), now = new Date();
-      const diff = Math.ceil((d-now)/(1000*60*60*24*30));
-      if(diff<=3) return `<span style="font-size:10px;background:#fef2f2;color:#dc2626;padding:1px 6px;border-radius:20px;font-weight:600;margin-left:6px">⚡ ${diff}m</span>`;
-      if(diff<=6) return `<span style="font-size:10px;background:#fffbeb;color:#d97706;padding:1px 6px;border-radius:20px;font-weight:600;margin-left:6px">${diff}m</span>`;
-      return '';
-    })() : '';
-    h += `<div class="prog-wrap">
-      <div class="prog-head">
-        <div style="display:flex;align-items:center;flex:1;gap:4px;min-width:0">
-          <span class="prog-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${esc(g.name)}">${walletLabel(g.id, g.name)}</span>
-          ${urgency}
-          <button class="rename-btn" onclick="renameGoal(${g.id})" title="Renomear">⋯</button>
-        </div>
-        <span class="prog-pct">${noTarget ? '' : Math.round(pct)+'%'}</span>
-      </div>
-      ${noTarget ? '' : `<div class="prog-bar"><div class="prog-fill" style="width:${pct.toFixed(1)}%;background:${barColor}"></div></div>`}
-      ${g.note?`<div style="font-size:11px;color:#6b7280;margin-bottom:6px;line-height:1.5">${esc(g.note)}</div>`:''}
-      <div class="prog-meta">
-        ${noTarget ? '<span style="color:var(--text3);font-size:11px">Sem alvo fixo · acumulando</span>' : `<span>Objetivo: <input type="number" value="${g.target}" min="0" onchange="savings.goals.find(x=>x.id===${g.id}).target=+this.value;renderGoals();renderSavingsMetrics();renderRetirementProjection();autoSave()"></span>`}
-        <span>Tenho hoje: <input type="number" value="${saved}" min="0" onchange="setGoalSaved(${g.id},+this.value)"></span>
-      </div>
-    </div>`;
-  });
-  document.getElementById('goals-list').innerHTML = h;
+  const list = savings.goals.filter(g=>!isRetired(g.id,currentMonth)).sort((a,b)=>(a.priority??99)-(b.priority??99));
+  document.getElementById('goals-list').innerHTML = list.map(g => {
+    const now = goalSaved(g), has = +g.target > 0, pct = has ? clamp(now/g.target*100,0,100) : 0, open = window._goalOpen === g.id;
+    return `<div class="cat"><div class="line"><span class="tx-main"><span class="tx-name">${esc(g.name)}</span><span class="tx-cat">${has ? `${fmt(now)} de ${fmt(g.target)}` : `${fmt(now)}, sem alvo fixo`}</span></span>
+      <span class="tx-amt">${has ? (pct > 0 && pct < 1 ? '<1' : Math.round(pct)) + '%' : ''}</span>
+      <button type="button" class="more" aria-expanded="${open}" aria-label="Editar ${esc(g.name)}" onclick="toggleRow('_goalOpen',${g.id},renderGoals)">⋯</button></div>
+      ${has ? `<div class="thin"><div style="width:${pct.toFixed(1)}%;background:#7288b3"></div></div>` : ''}
+      ${open ? `<div class="edit">${g.note?`<p>${esc(g.note)}</p>`:''}
+        <label>Objetivo <input type="number" value="${+g.target||0}" min="0" onchange="savings.goals.find(x=>x.id===${g.id}).target=+this.value;renderGoals();renderSavingsMetrics();renderRecommendations();renderRetirementProjection();autoSave()"></label>
+        <label>Tenho hoje <input type="number" value="${now}" min="0" onchange="setGoalSaved(${g.id},+this.value)"></label>
+        <button class="btn btn-sm" onclick="renameGoal(${g.id})">Renomear</button></div>` : ''}</div>`;
+  }).join('');
 }
 function renderProvisions() {
   const el = document.getElementById('sf-pool');
   if (!el) return;
-  const c = caixinhaUntil(currentMonth), p = provItemOf(currentMonth), sobrou = c.entrou - c.saiu;
+  const c = caixinhaUntil(currentMonth), p = provItemOf(currentMonth);
   const list = p ? md().transactions.filter(t => t.cat === p.id).sort((a,b)=>(b.date||'').localeCompare(a.date||'') || b.id-a.id) : [];
-  let h = `<div class="metrics" style="grid-template-columns:repeat(3,1fr);margin-bottom:14px">
-    <div class="metric"><div class="lbl">Entrou este mês</div><div class="val" style="color:var(--green)">${fmt(c.entrou)}</div><div class="sub">aporte mensal</div></div>
-    <div class="metric"><div class="lbl">Saiu este mês</div><div class="val" style="color:${c.saiu>0?'var(--red)':'var(--text2)'}">${fmt(c.saiu)}</div><div class="sub">${list.length} gasto(s)</div></div>
-    <div class="metric"><div class="lbl">${sobrou<0?'Passou':'Sobrou'} este mês</div><div class="val" style="color:${sobrou>=0?'var(--green)':'var(--red)'}">${fmtSigned(sobrou)}</div><div class="sub">entrou − saiu</div></div>
-  </div>
-  <div class="card" style="margin-bottom:16px;background:linear-gradient(135deg, rgba(16,185,129,0.08), rgba(16,185,129,0.02));border:1px solid rgba(16,185,129,0.25)">
-    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
-      <div>
-        <div style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;font-weight:600">🐷 Caixinha disponível</div>
-        <div style="font-size:28px;font-weight:700;color:var(--green);font-family:'Figtree',monospace;margin-top:2px">${fmt(c.saldo)}</div>
-        <div style="font-size:11px;color:var(--text3);margin-top:2px">quando passa do aporte, a diferença sai da renda do mês</div>
-      </div>
-      <div style="text-align:right;font-size:12px;color:var(--text3)">Acumulado anterior: <strong style="color:var(--text2)">${fmt(c.anterior)}</strong></div>
-    </div>
-  </div>
-  <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;font-size:13px;color:var(--text2)">
-    <span>Aporte de ${monthLong(currentMonth)}: $</span>
-    <input type="number" value="${c.entrou}" min="0" style="width:90px;font-weight:600" onchange="sfSetMonthly(+this.value)">
-  </div>
-  <div class="card">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:8px">
-      <h3 style="font-size:15px;font-weight:600">Gastos da caixinha — ${monthLong(currentMonth)}</h3>
-      <button class="btn btn-sm btn-primary" onclick="sfAddExpense()">+ Registrar gasto</button>
-    </div>`;
-  if (!list.length) h += '<div class="empty" style="padding:24px 0">Nenhum gasto este mês ainda.</div>';
-  list.forEach(t => {
-    h += `<div style="display:flex;align-items:center;gap:8px;padding:9px 2px;border-top:1px solid var(--border);flex-wrap:wrap">
-      <input type="date" value="${t.date||''}" style="font-size:11px;width:125px;color:var(--text3)" onchange="sfEditExpense(${t.id},'date',this.value)">
-      <input type="text" value="${esc(t.desc||'')}" placeholder="Descrição" style="flex:1;font-size:13px;min-width:80px" onchange="sfEditExpense(${t.id},'desc',this.value)">
-      <input type="number" value="${t.amount}" min="0" step="0.01" style="width:90px;font-size:13px;font-weight:700" onchange="sfEditExpense(${t.id},'amount',+this.value)">
-      <button class="del-btn" onclick="sfRemoveExpense(${t.id})">×</button>
-    </div>`;
-  });
-  h += `</div>
-  <div style="margin-top:14px;padding:14px 16px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;font-size:12.5px;color:#92400e;line-height:1.6">
-    <strong>💡 Como usar:</strong> são os mesmos gastos lançados em "${esc(p?p.name:'Sinking Funds')}" na aba Gastos. Lance em qualquer um dos dois lugares, não nos dois.
-  </div>`;
-  el.innerHTML = h;
+  document.getElementById('sf-hero').innerHTML = heroHtml('Disponível na caixinha', fmt(c.saldo),
+    c.saiu > c.entrou + c.anterior ? `passou ${fmt(c.saiu - c.entrou - c.anterior)}, que saiu da renda do mês` : 'o que sobra passa para o mês seguinte');
+  el.innerHTML = `<div class="sec">
+    <div class="line"><span class="tx-main tx-name">Veio do mês anterior</span><span class="tx-amt">${fmt(c.anterior)}</span></div>
+    <div class="line"><label class="tx-main tx-name" for="sf-monthly">Entra neste mês</label><span class="money">$<input class="inl" id="sf-monthly" type="number" value="${c.entrou}" min="0" onchange="sfSetMonthly(+this.value)"></span></div>
+    <div class="line"><span class="tx-main tx-name">Saiu neste mês</span><span class="tx-amt">${fmt(c.saiu)}</span></div></div>
+    <div class="sec"><div class="ov-head"><h3>Gastos da caixinha</h3><span>${list.length} no mês</span></div>
+    ${list.map(t => `<button type="button" class="tx-item" onclick="openQuickAdd({id:${t.id}})" aria-label="Editar ${esc(t.desc||'gasto')}, ${qaMoney(t.amount)}">
+      <span class="tx-main"><span class="tx-name">${esc(t.desc||p.name)}</span><span class="tx-cat">${t.date ? new Date(t.date+'T12:00:00').toLocaleDateString('pt-BR',{day:'numeric',month:'short'}) : ''}</span></span>
+      <span class="tx-amt${+t.amount?'':' zero'}">${+t.amount?qaMoney(t.amount):'sem valor'}</span></button>`).join('') || '<div class="empty">Nenhum gasto da caixinha neste mês.</div>'}
+    <p class="hint">São os mesmos gastos de "${esc(p?p.name:'Sinking Funds')}" na aba Gastos. Lance em um lugar só.</p></div>`;
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -764,11 +469,11 @@ function renderHistory() {
 
   // ── Month selector chips ──
   let h = '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center">';
-  h += '<span style="font-size:11px;color:var(--text3);margin-right:2px">Meses:</span>';
+  h += '<span style="font-size:13px;color:var(--text3);margin-right:2px">Meses:</span>';
   monthKeys.forEach(mk => {
     const on = selMonths.includes(mk);
     h += `<button onclick="toggleHistoryMonth(${mk})" style="
-      font-size:11px;padding:4px 10px;border-radius:14px;cursor:pointer;white-space:nowrap;
+      font-size:13px;padding:4px 10px;border-radius:14px;cursor:pointer;white-space:nowrap;
       border:1px solid ${on?'var(--accent)':'var(--border2)'};
       background:${on?'var(--accent)':'transparent'};
       color:${on?'#fff':'var(--text2)'};font-weight:${on?'600':'400'};transition:all .12s">
@@ -782,28 +487,27 @@ function renderHistory() {
   const open = !!window._historyCatsOpen;
   h += '<div style="margin-bottom:12px;position:relative">';
   h += `<button onclick="toggleHistoryCatPanel()" style="
-    font-size:12px;padding:6px 12px;border-radius:8px;cursor:pointer;
+    font-size:13px;padding:6px 12px;border-radius:8px;cursor:pointer;
     border:1px solid var(--border2);background:var(--bg3);color:var(--text2);
     display:inline-flex;align-items:center;gap:8px">
     <span>Categorias <strong style="color:var(--accent)">${selCount}/${totalCats}</strong></span>
-    <span style="font-size:10px;transform:rotate(${open?'180':'0'}deg);transition:transform .15s">▾</span>
+    <span style="font-size:13px;transform:rotate(${open?'180':'0'}deg);transition:transform .15s">▾</span>
   </button>`;
 
   if (open) {
     h += `<div style="margin-top:8px;padding:10px;border:1px solid var(--border2);border-radius:10px;background:var(--bg);box-shadow:0 4px 12px rgba(0,0,0,0.06)">`;
     // Quick actions
     h += `<div style="display:flex;gap:8px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--border)">
-      <button onclick="historyCatsAll()" style="font-size:11px;padding:3px 10px;border-radius:6px;cursor:pointer;border:1px solid var(--border2);background:transparent;color:var(--accent);font-weight:500">Selecionar todas</button>
-      <button onclick="historyCatsClear()" style="font-size:11px;padding:3px 10px;border-radius:6px;cursor:pointer;border:1px solid var(--border2);background:transparent;color:var(--text3)">Limpar</button>
+      <button onclick="historyCatsAll()" style="font-size:13px;padding:3px 10px;border-radius:6px;cursor:pointer;border:1px solid var(--border2);background:transparent;color:var(--accent);font-weight:500">Selecionar todas</button>
+      <button onclick="historyCatsClear()" style="font-size:13px;padding:3px 10px;border-radius:6px;cursor:pointer;border:1px solid var(--border2);background:transparent;color:var(--text3)">Limpar</button>
     </div>`;
     // Checkbox rows in a responsive grid
     h += '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:4px">';
     allCats.forEach(cat => {
       const on = window._historyCats.includes(cat.id);
-      const em = CAT_EMOJI[cat.id] || '';
-      h += `<label style="display:flex;align-items:center;gap:7px;padding:5px 6px;border-radius:6px;cursor:pointer;font-size:12px;color:var(--text2)" onmouseover="this.style.background='var(--bg3)'" onmouseout="this.style.background='transparent'">
+        h += `<label style="display:flex;align-items:center;gap:7px;padding:5px 6px;border-radius:6px;cursor:pointer;font-size:13px;color:var(--text2)" onmouseover="this.style.background='var(--bg3)'" onmouseout="this.style.background='transparent'">
         <input type="checkbox" ${on?'checked':''} onchange="toggleHistoryCat(${cat.id})" style="cursor:pointer;accent-color:var(--accent)">
-        ${em?`<span class="emo">${em}</span>`:''}<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(cat.name)}</span>
+        <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(cat.name)}</span>
       </label>`;
     });
     h += '</div></div>';
@@ -814,7 +518,7 @@ function renderHistory() {
   if (selCats.length < 1)   { el.innerHTML = h + '<div class="empty">Selecione ao menos uma categoria.</div>'; return; }
 
   // ── Table ──
-  h += '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px">';
+  h += '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px">';
   h += '<thead><tr><th style="text-align:left;padding:6px 8px;color:var(--text3);font-weight:600;position:sticky;left:0;background:var(--bg)">Categoria</th>';
   selMonths.forEach(mk => {
     h += `<th style="text-align:right;padding:6px 8px;color:var(--text3);font-weight:600;white-space:nowrap">${monthShort(mk)}</th>`;
@@ -822,8 +526,7 @@ function renderHistory() {
   h += '</tr></thead><tbody>';
 
   selCats.forEach(cat => {
-    const em = CAT_EMOJI[cat.id] || '';
-    h += `<tr style="border-top:1px solid var(--border)"><td style="text-align:left;padding:6px 8px;white-space:nowrap;position:sticky;left:0;background:var(--bg)">${em?`<span class="emo">${em}</span> `:''}${esc(cat.name)}</td>`;
+    h += `<tr style="border-top:1px solid var(--border)"><td style="text-align:left;padding:6px 8px;white-space:nowrap;position:sticky;left:0;background:var(--bg)">${esc(cat.name)}</td>`;
     let prev = null;
     selMonths.forEach(mk => {
       const month = data[mk];
@@ -842,7 +545,7 @@ function renderHistory() {
   });
 
   // Total row (only selected categories)
-  h += `<tr style="border-top:2px solid var(--border2);font-weight:700"><td style="text-align:left;padding:6px 8px;position:sticky;left:0;background:var(--bg)">Total (selecionadas)</td>`;
+  h += `<tr style="border-top:2px solid var(--border2);font-weight:600"><td style="text-align:left;padding:6px 8px;position:sticky;left:0;background:var(--bg)">Total (selecionadas)</td>`;
   selMonths.forEach(mk => {
     const month = data[mk];
     const total = (month && month.transactions)
@@ -851,7 +554,7 @@ function renderHistory() {
     h += `<td style="text-align:right;padding:6px 8px;font-family:'Figtree',monospace;white-space:nowrap">${total>0?fmt(total):'—'}</td>`;
   });
   h += '</tr></tbody></table></div>';
-  h += '<div style="font-size:10px;color:var(--text3);margin-top:8px;font-style:italic">🔴 gasto subiu &gt;10% vs mês anterior selecionado · 🟢 caiu &gt;10%</div>';
+  h += '<div style="font-size:13px;color:var(--text3);margin-top:8px;font-style:italic">Vermelho: subiu &gt;10% vs mês anterior selecionado &nbsp; Verde: caiu &gt;10%</div>';
 
   el.innerHTML = h;
 }
@@ -894,22 +597,6 @@ function historyCatsClear() {
 }
 
 
-// ═══════════ #1 PATRIMÔNIO LÍQUIDO ═══════════
-function renderNetWorth() {
-  const el = document.getElementById('networth-card');
-  if (!el) return;
-  const assets = savings.wallets.reduce((s,w)=>s+(+w.amount||0),0);
-
-  el.innerHTML = `<div class="card" style="margin-bottom:16px;background:linear-gradient(135deg, rgba(124,58,237,0.06), transparent);border:1px solid rgba(124,58,237,0.2)">
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
-      <div>
-        <div style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;font-weight:600">💎 Patrimônio Líquido</div>
-        <div style="font-size:26px;font-weight:700;color:#7c3aed;font-family:'Figtree',monospace;margin-top:2px">${fmt(assets)}</div>
-        <div style="font-size:11px;color:var(--text3);margin-top:2px">soma de todas as contas · carro quitado ✓</div>
-      </div>
-    </div>
-  </div>`;
-}
 
 // ═══════════ #3 ESPAÇO REGISTRADO TFSA/RRSP ═══════════
 function renderRegisteredRoom() {
@@ -922,26 +609,26 @@ function renderRegisteredRoom() {
     const pct = limit>0 ? Math.min(100, Math.round(used/limit*100)) : 0;
     const left = Math.max(0, limit-used);
     return `<div style="margin-bottom:12px">
-      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px">
         <span style="font-weight:600;color:var(--text2)">${label}</span>
         <span style="color:var(--text3)">${limit>0?pct+'%':'—'}</span>
       </div>
       <div style="height:7px;background:var(--bg4);border-radius:4px;overflow:hidden;margin-bottom:5px">
         <div style="height:100%;width:${pct}%;background:${color};border-radius:4px"></div>
       </div>
-      <div style="display:flex;gap:10px;font-size:11px;color:var(--text3);flex-wrap:wrap">
-        <span>Usado: $<input type="number" value="${used}" min="0" style="width:64px;border:none;border-bottom:1px dashed var(--border2);background:transparent;font-size:11px;color:var(--text2)" onchange="savings.registeredRoom.${label==='TFSA'?'tfsaUsed':'rrspUsed'}=+this.value;renderRegisteredRoom();autoSave()"></span>
-        <span>Limite: $<input type="number" value="${limit}" min="0" style="width:70px;border:none;border-bottom:1px dashed var(--border2);background:transparent;font-size:11px;color:var(--text2)" onchange="savings.registeredRoom.${label==='TFSA'?'tfsaLimit':'rrspLimit'}=+this.value;renderRegisteredRoom();autoSave()"></span>
+      <div style="display:flex;gap:10px;font-size:13px;color:var(--text3);flex-wrap:wrap">
+        <span>Usado: $<input type="number" value="${used}" min="0" style="width:64px;border:none;border-bottom:1px dashed var(--border2);background:transparent;font-size:13px;color:var(--text2)" onchange="savings.registeredRoom.${label==='TFSA'?'tfsaUsed':'rrspUsed'}=+this.value;renderRegisteredRoom();autoSave()"></span>
+        <span>Limite: $<input type="number" value="${limit}" min="0" style="width:70px;border:none;border-bottom:1px dashed var(--border2);background:transparent;font-size:13px;color:var(--text2)" onchange="savings.registeredRoom.${label==='TFSA'?'tfsaLimit':'rrspLimit'}=+this.value;renderRegisteredRoom();autoSave()"></span>
         ${limit>0?`<span style="color:var(--green);font-weight:600">Disponível: ${fmt(left)}</span>`:''}
       </div>
     </div>`;
   }
 
   el.innerHTML = `<div class="card" style="margin-bottom:16px">
-    <div class="card-header"><h3>🍁 Espaço registrado (TFSA / RRSP)</h3><span class="sub">preencha com os valores da CRA</span></div>
-    ${bar('TFSA', +r.tfsaUsed||0, +r.tfsaLimit||0, '#3b82f6')}
-    ${bar('RRSP', +r.rrspUsed||0, +r.rrspLimit||0, '#8b5cf6')}
-    <div style="font-size:10px;color:var(--text3);font-style:italic;margin-top:4px">Veja seu espaço exato no My CRA Account. Passar do limite gera multa de 1%/mês.</div>
+    <div class="card-header"><h3>Espaço registrado (TFSA / RRSP)</h3><span class="sub">preencha com os valores da CRA</span></div>
+    ${bar('TFSA', +r.tfsaUsed||0, +r.tfsaLimit||0, '#a9c1e4')}
+    ${bar('RRSP', +r.rrspUsed||0, +r.rrspLimit||0, '#c3b5e0')}
+    <div style="font-size:13px;color:var(--text3);font-style:italic;margin-top:4px">Veja seu espaço exato no My CRA Account. Passar do limite gera multa de 1%/mês.</div>
   </div>`;
 }
 
@@ -989,24 +676,24 @@ function renderMonthComparison() {
     if (c===0 && p===0) return;
     const color = d>0 ? 'var(--red)' : d<0 ? 'var(--green)' : 'var(--text3)';
     const arrow = d>0 ? '↑' : d<0 ? '↓' : '=';
-    rows += `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-top:1px solid var(--border);font-size:12px">
+    rows += `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-top:1px solid var(--border);font-size:13px">
       <span style="color:var(--text2)">${typeLabels[t]||t}</span>
       <div style="display:flex;gap:12px;align-items:center">
         <span style="color:var(--text3);font-family:'Figtree',monospace">${fmt(p)}</span>
         <span style="color:var(--text3)">→</span>
         <span style="font-family:'Figtree',monospace;font-weight:600">${fmt(c)}</span>
-        <span style="color:${color};font-size:11px;font-weight:600;min-width:52px;text-align:right">${arrow} ${fmt(Math.abs(d))}</span>
+        <span style="color:${color};font-size:13px;font-weight:600;min-width:52px;text-align:right">${arrow} ${fmt(Math.abs(d))}</span>
       </div>
     </div>`;
   });
 
   el.innerHTML = `<div class="card" style="margin-bottom:16px">
-    <div class="card-header"><h3>📊 ${monthShort(prevMonth)} → ${monthShort(currentMonth)}</h3><span class="sub">comparação de gastos</span></div>
+    <div class="card-header"><h3>${monthShort(prevMonth)} → ${monthShort(currentMonth)}</h3><span class="sub">comparação de gastos</span></div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding:8px 10px;background:var(--bg3);border-radius:8px">
-      <span style="font-size:12px;color:var(--text2);font-weight:600">Total gasto</span>
+      <span style="font-size:13px;color:var(--text2);font-weight:600">Total gasto</span>
       <div style="display:flex;gap:10px;align-items:center">
-        <span style="font-family:'Figtree',monospace;font-weight:700;font-size:14px">${fmt(curTotal)}</span>
-        <span style="font-size:11px;font-weight:600;color:${diff>0?'var(--red)':'var(--green)'}">${diff>0?'↑':'↓'} ${fmt(Math.abs(diff))} (${diff>0?'+':''}${diffPct}%)</span>
+        <span style="font-family:'Figtree',monospace;font-weight:600;font-size:14px">${fmt(curTotal)}</span>
+        <span style="font-size:13px;font-weight:600;color:${diff>0?'var(--red)':'var(--green)'}">${diff>0?'↑':'↓'} ${fmt(Math.abs(diff))} (${diff>0?'+':''}${diffPct}%)</span>
       </div>
     </div>
     ${rows}
@@ -1027,36 +714,36 @@ function renderBrlTracker() {
   const pct = meta>0 ? Math.round(trazido/meta*100) : 0;
 
   el.innerHTML = `<div class="card" style="margin-bottom:16px;background:linear-gradient(135deg, rgba(34,197,94,0.06), rgba(250,204,21,0.05));border:1px solid rgba(34,197,94,0.2)">
-    <div class="card-header"><h3>🇧🇷➡️🇨🇦 Dinheiro do Brasil</h3><span class="sub">controle do que já trouxe</span></div>
+    <div class="card-header"><h3>Dinheiro do Brasil</h3><span class="sub">controle do que já trouxe</span></div>
     <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px">
       <div>
-        <div style="font-size:11px;color:var(--text3);margin-bottom:3px">Meta (R$)</div>
-        <div style="font-size:20px;font-weight:700;color:var(--text2);font-family:'Figtree',monospace">R$ ${meta.toLocaleString('pt-BR')}</div>
+        <div style="font-size:13px;color:var(--text3);margin-bottom:3px">Meta (R$)</div>
+        <div style="font-size:20px;font-weight:600;color:var(--text2);font-family:'Figtree',monospace">R$ ${meta.toLocaleString('pt-BR')}</div>
       </div>
       <div>
-        <div style="font-size:11px;color:var(--text3);margin-bottom:3px">Já trouxe (R$)</div>
+        <div style="font-size:13px;color:var(--text3);margin-bottom:3px">Já trouxe (R$)</div>
         <div style="display:flex;align-items:center;gap:3px;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:4px 10px">
-          <span style="font-size:12px;color:var(--text3)">R$</span>
-          <input type="number" value="${trazido}" min="0" style="width:100px;border:none;background:transparent;font-size:16px;font-weight:700;color:var(--green)" onchange="savings.brlTracker.trazidoBrl=+this.value;renderBrlTracker();autoSave()">
+          <span style="font-size:13px;color:var(--text3)">R$</span>
+          <input type="number" value="${trazido}" min="0" style="width:100px;border:none;background:transparent;font-size:16px;font-weight:600;color:var(--green)" onchange="savings.brlTracker.trazidoBrl=+this.value;renderBrlTracker();autoSave()">
         </div>
       </div>
       <div>
-        <div style="font-size:11px;color:var(--text3);margin-bottom:3px">Tenho em dólares (C$)</div>
+        <div style="font-size:13px;color:var(--text3);margin-bottom:3px">Tenho em dólares (C$)</div>
         <div style="display:flex;align-items:center;gap:3px;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:4px 10px">
-          <span style="font-size:12px;color:var(--text3)">C$</span>
-          <input type="number" value="${cad}" min="0" style="width:90px;border:none;background:transparent;font-size:16px;font-weight:700;color:#0ea5e9" onchange="savings.brlTracker.cadRecebido=+this.value;renderBrlTracker();autoSave()">
+          <span style="font-size:13px;color:var(--text3)">C$</span>
+          <input type="number" value="${cad}" min="0" style="width:90px;border:none;background:transparent;font-size:16px;font-weight:600;color:var(--text)" onchange="savings.brlTracker.cadRecebido=+this.value;renderBrlTracker();autoSave()">
         </div>
       </div>
     </div>
     <div style="height:8px;background:var(--bg4);border-radius:5px;overflow:hidden;margin-bottom:6px">
-      <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#22c55e,#eab308);border-radius:5px"></div>
+      <div style="height:100%;width:${pct}%;background:#7288b3;border-radius:5px"></div>
     </div>
-    <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3)">
+    <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--text3)">
       <span>${pct}% trazido</span>
       <span>Falta trazer: R$ ${faltaBrl.toLocaleString('pt-BR')}</span>
     </div>
     <div style="margin-top:10px">
-      <input type="text" value="${esc(t.note||'')}" placeholder="Nota (ex: presente da mãe, aguardando próxima remessa...)" style="width:100%;font-size:12px;padding:6px 8px;border-radius:6px;border:1px solid var(--border2);background:var(--bg3)" onchange="savings.brlTracker.note=this.value;autoSave()">
+      <input type="text" value="${esc(t.note||'')}" placeholder="Nota (ex: presente da mãe, aguardando próxima remessa...)" style="width:100%;font-size:13px;padding:6px 8px;border-radius:6px;border:1px solid var(--border2);background:var(--bg3)" onchange="savings.brlTracker.note=this.value;autoSave()">
     </div>
   </div>`;
 }

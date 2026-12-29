@@ -30,9 +30,9 @@ function setWalletManual(id, newValue) {
   w.startingBalance = (+newValue || 0) - deposits; // base absorbs the difference
   w.amount = (+newValue || 0);
   renderWallets();
-  renderWalletPie();
+  renderWalletBar();
   renderSavingsMetrics();
-  renderNetWorth();
+  renderOverview();
   renderGoals();
   renderRecommendations();
   renderRetirementProjection();
@@ -65,7 +65,7 @@ function renameWallet(id) {
   const w = savings.wallets.find(x => x.id === id);
   if (!w) return;
   const v = prompt('Renomear conta (pode usar emoji):', w.name);
-  if (v !== null && v.trim()) { w.name = v.trim(); renderWallets(); renderWalletPie(); autoSave(); }
+  if (v !== null && v.trim()) { w.name = v.trim(); renderWallets(); renderWalletBar(); autoSave(); }
 }
 
 function renameGoal(id) {

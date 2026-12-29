@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap" rel="stylesheet">
 <script src="/finance-data/chart.umd.js"></script>
-<link rel="stylesheet" href="/finance-data/styles.css?v=2026-12-v99">
+<link rel="stylesheet" href="/finance-data/styles.css?v=2026-12-v100">
 
 </head>
 <body>
@@ -84,25 +84,24 @@
   <details class="ov-block" id="blk-charts"><summary>Para onde foi o dinheiro</summary>
     <div class="grid2">
       <div>
-        <div class="card-header"><h3>Gastos por tipo</h3><span class="sub" id="donut-total"></span></div>
+        <div class="ov-head"><h3>Gastos por tipo</h3><span class="sub" id="donut-total"></span></div>
         <div class="chart-wrap" style="height:200px"><canvas id="chart-donut"></canvas></div>
       </div>
       <div>
-        <div class="card-header"><h3>Orçado vs gasto</h3></div>
+        <div class="ov-head"><h3>Orçado vs gasto</h3></div>
         <div id="bars"></div>
       </div>
     </div>
-    <div class="card-header" style="margin-top:20px"><h3>Gastos por categoria</h3></div>
+    <div class="ov-head" style="margin-top:20px"><h3>Gastos por categoria</h3></div>
     <div class="chart-wrap" style="height:220px"><canvas id="chart-cats"></canvas></div>
   </details>
   <details class="ov-block" id="blk-history"><summary>Comparar meses</summary>
     <div id="month-comparison-card"></div>
-    <div class="card-header"><h3>Histórico por categoria</h3></div>
+    <div class="ov-head"><h3>Histórico por categoria</h3></div>
     <div id="history-trend"></div>
   </details>
   <details class="ov-block" id="blk-networth"><summary>Patrimônio <span class="sub" id="sum-networth"></span></summary>
-    <div id="networth-card"></div>
-    <div id="registered-room-card"></div>
+    <button class="btn btn-sm" onclick="showTab('savings')">Ver metas e contas</button>
   </details>
   <details class="ov-block" id="blk-report"><summary>Relatório semanal</summary>
     <div class="card-header">
@@ -129,176 +128,100 @@
 
 <!-- BUDGET -->
 <div id="section-budget" class="section fade-in">
-  <div class="page-header">
-    <div><h2>Orçamento</h2><p>Planejamento mensal — alocação do income antes dos gastos</p></div>
-    <div style="display:flex;gap:8px">
+  <h2 class="sr-only">Orçamento</h2>
+  <div class="ov-top">
+    <div id="budget-hero"></div>
+    <div class="ov-tools">
       <div class="month-nav"></div>
+      <button class="btn btn-sm btn-primary" onclick="addBudgetItem()">+ Categoria</button>
     </div>
   </div>
-
-  <!-- ALLOCATION OVERVIEW -->
-  <div id="budget-overview-banner" style="margin-bottom:16px"></div>
-
-  <!-- 4 METRIC CARDS -->
-  <div class="metrics" id="budget-metrics" style="grid-template-columns:repeat(4,1fr);margin-bottom:16px"></div>
-
-  <!-- CHARTS ROW -->
-  <div class="grid3" style="margin-bottom:16px">
-    <div class="card" style="grid-column:span 1">
-      <div class="card-header"><h3>Alocação do income</h3><span class="sub" id="budget-pie-sub"></span></div>
-      <div class="chart-wrap" style="height:200px"><canvas id="chart-budget-pie"></canvas></div>
-    </div>
-    <div class="card" style="grid-column:span 2">
-      <div class="card-header"><h3>Orçado vs gasto por tipo</h3></div>
-      <div class="chart-wrap" style="height:200px"><canvas id="chart-budget-summary"></canvas></div>
-    </div>
-  </div>
-
-  <!-- WATERFALL — income breakdown -->
-  <div class="card" style="margin-bottom:16px">
-    <div class="card-header"><h3>Cascata do income</h3><span class="sub">onde vai cada dólar</span></div>
-    <div id="budget-waterfall"></div>
-  </div>
-
-  <!-- SINKING FUNDS LINK CARD -->
-  <div id="budget-sinking-card" style="margin-bottom:16px"></div>
-
-  <!-- INCOME + CATEGORIES -->
-  <div class="grid2">
-    <div class="card">
-      <div class="card-header"><h3>Renda do mês</h3><span class="sub" id="income-total-label"></span></div>
-      <div class="income-tbl">
-        <div class="tbl-header">
-          <span class="col-lbl">Fonte</span><span class="col-lbl">Valor (CAD)</span><span></span>
-        </div>
-        <div id="income-list"></div>
-      </div>
-      <button class="btn btn-sm" style="margin-top:10px" onclick="addIncome()">+ Adicionar fonte</button>
-    </div>
-    <div class="card">
-      <div class="card-header">
-        <h3>Resumo por tipo</h3>
-        <span class="sub" id="budget-unalloc-label"></span>
-      </div>
-      <div id="budget-type-summary"></div>
-    </div>
-  </div>
-
-  <div class="card" style="margin-top:16px">
-    <div class="card-header"><h3>Categorias</h3><button class="btn btn-sm btn-primary" onclick="addBudgetItem()">+ Categoria</button></div>
-    <div class="budget-tbl">
-      <div class="tbl-header">
-        <span class="col-lbl">Nome</span>
-        <span class="col-lbl">Tipo</span>
-        <span class="col-lbl">Orçado</span>
-        <span class="col-lbl budget-spent-col">Gasto</span>
-        <span class="col-lbl budget-bal-col">Saldo</span>
-        <span></span>
-      </div>
-      <div id="budget-list"></div>
-    </div>
+  <div id="budget-alloc"></div>
+  <div id="budget-list" class="sec cat-groups"></div>
+  <div class="sec">
+    <div class="ov-head"><h3>Renda do mês</h3><span id="income-total-label"></span></div>
+    <div id="income-list" class="two-col"></div>
+    <button class="btn btn-sm" style="margin-top:12px" onclick="addIncome()">+ Fonte de renda</button>
   </div>
 </div>
 
 <!-- TRANSACTIONS -->
 <div id="section-transactions" class="section fade-in">
-  <div class="page-header">
-    <div><h2>Gastos</h2><p>Subtrai automaticamente do orçamento</p></div>
-    <div style="display:flex;gap:8px;align-items:center">
+  <h2 class="sr-only">Gastos</h2>
+  <div class="ov-top">
+    <div id="tx-hero"></div>
+    <div class="ov-tools">
       <div class="month-nav"></div>
-      <button class="btn btn-primary" onclick="addTx()">+ Adicionar gasto</button>
+      <button class="btn btn-sm btn-primary qa-desk" onclick="addTx()">+ Gasto</button>
     </div>
   </div>
-  <div class="grid2" style="margin-bottom:16px">
-    <div class="card">
-      <div class="card-header"><h3>Gastos no mês</h3></div>
+  <div class="sec two-col">
+    <div>
+      <div class="ov-head"><h3>Ao longo do mês</h3></div>
       <div class="chart-wrap tx-chart"><canvas id="chart-tx-timeline"></canvas></div>
     </div>
-    <div class="card">
-      <div class="card-header"><h3>Top categorias</h3></div>
+    <div>
+      <div class="ov-head"><h3>Onde foi mais</h3></div>
       <div id="top-cats"></div>
     </div>
   </div>
-  <div class="card">
-    <div class="card-header"><h3>Lista de gastos</h3><span class="sub" id="tx-count"></span></div>
-    <div style="padding:0 16px 12px">
-      <select id="tx-cat-filter" onchange="setTxCatFilter(this.value)" style="width:auto">
-        <option value="">Todas as categorias</option>
-      </select>
-    </div>
-    <div class="tx-tbl" style="padding:0 16px 8px">
-      <div id="tx-list"></div>
-    </div>
+  <div class="sec">
+    <div class="ov-head"><h3>Lista de gastos</h3><span id="tx-count"></span></div>
+    <select id="tx-cat-filter" aria-label="Filtrar por categoria" onchange="setTxCatFilter(this.value)">
+      <option value="">Todas as categorias</option>
+    </select>
+    <div id="tx-list"></div>
   </div>
 </div>
 
 <!-- SAVINGS -->
 <div id="section-savings" class="section fade-in">
-  <div class="page-header"><div><h2>Savings &amp; Metas</h2><p>Patrimônio, metas e plano de aposentadoria</p></div><div class="month-nav"></div></div>
-
-  <!-- METRICS ROW -->
-  <div class="metrics" id="savings-metrics" style="grid-template-columns:repeat(4,1fr);margin-bottom:16px"></div>
-
-  <!-- PATRIMÔNIO + RECOMENDAÇÕES -->
-  <div class="grid2" style="margin-bottom:16px">
-    <div class="card">
-      <div class="card-header"><h3>Patrimônio por conta</h3><span class="sub" style="font-size:10px" id="wallet-total-label">🔗 puxa do orçamento · editável</span></div>
-      <div class="chart-wrap" style="height:190px"><canvas id="chart-wallet-pie"></canvas></div>
-      <div style="margin-top:14px">
-        <div id="wallet-list"></div>
-        <div style="border-top:1px solid var(--border);margin-top:10px;padding-top:10px;display:flex;justify-content:space-between;align-items:center">
-          <span style="font-size:11px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.06em">Total</span>
-          <span id="wallet-total" style="font-family:'Geist Mono',monospace;font-size:15px;font-weight:600;color:var(--green)">$0</span>
-        </div>
-        <button class="btn btn-sm" style="margin-top:10px" onclick="addWallet()">+ Conta</button>
-      </div>
-    </div>
-    <div class="card" style="background:linear-gradient(135deg,#eff6ff 0%,#f5f3ff 100%);border-color:#dbeafe">
-      <div class="card-header"><h3 style="color:#1e40af">💡 Recomendações de Savings</h3><span class="sub" style="color:#3b82f6">baseado no seu orçamento atual</span></div>
-      <div id="recommendations"></div>
+  <h2 class="sr-only">Savings e metas</h2>
+  <div class="ov-top">
+    <div id="savings-hero"></div>
+    <div class="ov-tools">
+      <div class="month-nav"></div>
     </div>
   </div>
-
-  <!-- APOSENTADORIA -->
-  <!-- CONTROLE R$ -->
-  <div id="brl-tracker"></div>
-
-  <div class="card" style="margin-bottom:16px;background:linear-gradient(135deg,#f0fdf4 0%,#eff6ff 100%);border-color:#bbf7d0">
-    <div class="card-header"><h3 style="color:#15803d">🏖️ Projeção de Aposentadoria</h3><span class="sub">estimativa de longo prazo</span></div>
-    <div id="retirement-projection"></div>
+  <div id="wallet-bar"></div>
+  <div class="sec">
+    <div class="ov-head"><h3>Metas</h3><button class="btn btn-sm" onclick="addGoal()">+ Meta</button></div>
+    <div id="goals-list" class="two-col"></div>
   </div>
-
-  <!-- METAS -->
-  <div class="card">
-    <div class="card-header"><h3>Todas as metas</h3><button class="btn btn-sm" onclick="addGoal()">+ Meta</button></div>
-    <div id="goals-list"></div>
+  <div class="sec">
+    <div class="ov-head"><h3>Contas</h3><span id="wallet-total"></span></div>
+    <div id="wallet-list" class="two-col"></div>
+    <button class="btn btn-sm" style="margin-top:12px" onclick="addWallet()">+ Conta</button>
   </div>
+  <h3 class="ov-title">Mais detalhes</h3>
+  <details class="ov-block" id="blk-recs"><summary>Recomendações</summary><div id="recommendations"></div></details>
+  <details class="ov-block" id="blk-brl"><summary>Dinheiro do Brasil</summary><div id="brl-tracker"></div></details>
+  <details class="ov-block" id="blk-room"><summary>Espaço no TFSA e RRSP</summary><div id="registered-room-card"></div></details>
+  <details class="ov-block" id="blk-retire"><summary>Projeção de aposentadoria</summary><div id="retirement-projection"></div></details>
 </div>
 
 <!-- PROVISIONS -->
 <div id="section-provisions" class="section fade-in">
-
-  <div class="page-header">
-    <div>
-      <h2>Caixinha (Sinking Fund)</h2>
-      <p>Reserva para gastos previsíveis mas irregulares</p>
+  <h2 class="sr-only">Caixinha</h2>
+  <div class="ov-top">
+    <div id="sf-hero"></div>
+    <div class="ov-tools">
+      <div class="month-nav"></div>
+      <button class="btn btn-sm btn-primary" onclick="sfAddExpense()">+ Gasto da caixinha</button>
     </div>
-    <div class="month-nav"></div>
   </div>
-
-  <!-- POOL DASHBOARD: entrou / saiu / sobrou + caixinha total -->
   <div id="sf-pool"></div>
 </div>
 
 <!-- SETTINGS -->
 <div id="section-settings" class="section fade-in">
-  <div class="page-header"><div><h2>Configurações</h2><p>Conexão deste aparelho</p></div></div>
-  <div class="card">
+  <h2 class="page-title">Configurações</h2>
+  <div>
     <div class="settings-group">
       <h4>Conectar este aparelho</h4>
-      <p style="font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:12px">Cole a chave uma vez em cada aparelho. Ela fica guardada só aqui, e os dados ficam no repositório privado.</p>
+      <p style="color:var(--text2);line-height:1.5;margin-bottom:12px">Cole a chave uma vez em cada aparelho. Ela fica guardada só aqui, e os dados ficam no repositório privado.</p>
       <div class="settings-row"><label for="cfg-token">Chave</label><input type="password" id="cfg-token" autocomplete="off" placeholder="github_pat_…"></div>
-      <details style="font-size:12px;color:var(--text3);margin:8px 0"><summary style="cursor:pointer">Avançado</summary>
+      <details style="font-size:14px;color:var(--text2);margin:8px 0"><summary style="cursor:pointer">Avançado</summary>
         <div class="settings-row" style="margin-top:8px"><label for="cfg-user">Usuário GitHub</label><input type="text" id="cfg-user"></div>
         <div class="settings-row"><label for="cfg-repo">Repositório dos dados</label><input type="text" id="cfg-repo"></div>
       </details>
@@ -308,15 +231,15 @@
         <button class="btn" onclick="saveToGithub()">Salvar agora</button>
         <button class="btn" onclick="disconnectDevice()">Desconectar</button>
       </div>
-      <div id="cfg-status" style="margin-top:10px;font-size:12px;color:var(--text3)"></div>
+      <div id="cfg-status" class="hint"></div>
     </div>
-    <div class="settings-group" style="border-top:1px solid var(--border);padding-top:16px">
+    <div class="settings-group">
       <h4>Backup local</h4>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn btn-sm" onclick="exportData()">Exportar JSON</button>
         <button class="btn btn-sm" onclick="document.getElementById('import-file').click()">Importar JSON</button>
         <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
-        <button class="btn btn-sm" style="color:var(--red);border-color:#fecaca" onclick="if(confirm('Limpar os dados deste aparelho e baixar tudo de novo da nuvem? Nada é apagado na nuvem.'))resetData()">Limpar este aparelho</button>
+        <button class="btn btn-sm danger" onclick="if(confirm('Limpar os dados deste aparelho e baixar tudo de novo da nuvem? Nada é apagado na nuvem.'))resetData()">Limpar este aparelho</button>
       </div>
     </div>
   </div>
@@ -327,18 +250,18 @@
 
 <button type="button" id="mobile-fab" onclick="openQuickAdd()" aria-label="Adicionar gasto">+</button>
 
-<script src="/finance-data/app.js?v=2026-12-v99"></script>
-<script src="/finance-data/month.js?v=2026-12-v99"></script>
-<script src="/finance-data/charts.js?v=2026-12-v99"></script>
-<script src="/finance-data/github.js?v=2026-12-v99"></script>
-<script src="/finance-data/budget.js?v=2026-12-v99"></script>
-<script src="/finance-data/savings.js?v=2026-12-v99"></script>
-<script src="/finance-data/sinking.js?v=2026-12-v99"></script>
-<script src="/finance-data/quickadd.js?v=2026-12-v99"></script>
-<script src="/finance-data/bills.js?v=2026-12-v99"></script>
-<script src="/finance-data/jars.js?v=2026-12-v99"></script>
-<script src="/finance-data/overview.js?v=2026-12-v99"></script>
-<script src="/finance-data/render.js?v=2026-12-v99"></script>
+<script src="/finance-data/app.js?v=2026-12-v100"></script>
+<script src="/finance-data/month.js?v=2026-12-v100"></script>
+<script src="/finance-data/charts.js?v=2026-12-v100"></script>
+<script src="/finance-data/github.js?v=2026-12-v100"></script>
+<script src="/finance-data/budget.js?v=2026-12-v100"></script>
+<script src="/finance-data/savings.js?v=2026-12-v100"></script>
+<script src="/finance-data/sinking.js?v=2026-12-v100"></script>
+<script src="/finance-data/quickadd.js?v=2026-12-v100"></script>
+<script src="/finance-data/bills.js?v=2026-12-v100"></script>
+<script src="/finance-data/jars.js?v=2026-12-v100"></script>
+<script src="/finance-data/overview.js?v=2026-12-v100"></script>
+<script src="/finance-data/render.js?v=2026-12-v100"></script>
 <script>
 // Bootstrap — runs after all modules are loaded
 init();

@@ -32,9 +32,3 @@ function sfAddExpense() {
   if (!had) autoSave();
   openQuickAdd({cat:p.id});
 }
-function sfEditExpense(id, field, value) {
-  const t = getTx(id); if (!t) return;
-  t[field] = value;
-  render(); renderProvisions(); autoSave();
-}
-function sfRemoveExpense(id) { removeTx(id); renderProvisions(); }

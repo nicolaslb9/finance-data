@@ -14,8 +14,8 @@ function renderDonutChart() {
     const ctx = document.getElementById('chart-donut').getContext('2d');
     charts['donut'] = new Chart(ctx, {
       type: 'doughnut',
-      data: { labels, datasets: [{ data: budgets, backgroundColor: types.map(t=>typeColor(t)), borderWidth: 2, borderColor: '#fff', hoverOffset: 4 }] },
-      options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'right', labels: { font: { family: 'Figtree', size: 11 }, boxWidth: 10, padding: 10, color: '#6b6b66' } }, tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${fmt(ctx.parsed)}` } } } }
+      data: { labels, datasets: [{ data: budgets, backgroundColor: types.map(t=>typeColor(t)), borderWidth: 2, borderColor: '#f8f9fb', hoverOffset: 4 }] },
+      options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'right', labels: { font: { family: 'Figtree', size: 11 }, boxWidth: 10, padding: 10, color: '#5a6178' } }, tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${fmt(ctx.parsed)}` } } } }
     });
     return;
   }
@@ -24,9 +24,9 @@ function renderDonutChart() {
     type: 'doughnut',
     data: {
       labels: types.map(t=>typeLabel(t)),
-      datasets: [{ data: vals, backgroundColor: types.map(t=>typeColor(t)), borderWidth: 2, borderColor: '#fff', hoverOffset: 4 }]
+      datasets: [{ data: vals, backgroundColor: types.map(t=>typeColor(t)), borderWidth: 2, borderColor: '#f8f9fb', hoverOffset: 4 }]
     },
-    options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'right', labels: { font: { family: 'Figtree', size: 11 }, boxWidth: 10, padding: 10, color: '#6b6b66' } }, tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${fmt(ctx.parsed)}` } } } }
+    options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'right', labels: { font: { family: 'Figtree', size: 11 }, boxWidth: 10, padding: 10, color: '#5a6178' } }, tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${fmt(ctx.parsed)}` } } } }
   });
 }
 
@@ -70,68 +70,9 @@ function renderCatChart() {
       responsive: true, maintainAspectRatio: false, indexAxis: 'y',
       plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${fmt(ctx.parsed.x)}` } } },
       scales: {
-        x: { grid: { color: '#f0f0ee' }, ticks: { font: { family: 'Figtree', size: 10 }, color: '#a8a8a2', callback: v => '$'+Math.round(v/1000*10)/10+'k' } },
-        y: { grid: { display: false }, ticks: { font: { family: 'Figtree', size: 11 }, color: '#6b6b66' } }
+        x: { grid: { color: '#e6e9f0' }, ticks: { font: { family: 'Figtree', size: 10 }, color: '#737a90', callback: v => '$'+Math.round(v/1000*10)/10+'k' } },
+        y: { grid: { display: false }, ticks: { font: { family: 'Figtree', size: 11 }, color: '#5a6178' } }
       }
     }
   });
 }
-
-function renderBudgetSummaryChart() {
-  destroyChart('budget-summary');
-  const types = ['fixed','debt','needs','wants','savings','provision'];
-  const ctx = document.getElementById('chart-budget-summary');
-  if (!ctx) return;
-  charts['budget-summary'] = new Chart(ctx.getContext('2d'), {
-    type: 'bar',
-    data: {
-      labels: types.map(typeLabel),
-      datasets: [
-        { label: 'Orçado', data: types.map(t=>totalByType(t)), backgroundColor: types.map(t=>typeLightColor(t)), borderColor: types.map(t=>typeColor(t)), borderWidth: 1.5, borderRadius: 5, barPercentage: 0.65 },
-        { label: 'Gasto', data: types.map(t=>spentByType(t)), backgroundColor: types.map(t=>typeColor(t)), borderRadius: 5, barPercentage: 0.65 }
-      ]
-    },
-    options: {
-      responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { labels: { font: { family: 'Figtree', size: 11 }, boxWidth: 10, color: '#6b6b66' } }, tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${fmt(ctx.parsed.y)}` } } },
-      scales: {
-        x: { grid: { display: false }, ticks: { font: { family: 'Figtree', size: 11 }, color: '#6b6b66' } },
-        y: { grid: { color: '#f0f0ee' }, ticks: { font: { family: 'Figtree', size: 10 }, color: '#a8a8a2', callback: v => '$'+v } }
-      }
-    }
-  });
-}
-
-function renderBudgetPieChart() {
-  destroyChart('budget-pie');
-  const ctx = document.getElementById('chart-budget-pie');
-  if (!ctx) return;
-  const types = ['fixed','debt','needs','wants','savings','provision'];
-  const inc = totalIncome();
-  const budgeted = types.map(t => totalByType(t));
-  const totalBud = budgeted.reduce((a,b)=>a+b,0);
-  const unalloc = Math.max(0, inc - totalBud);
-  const labels = [...types.map(typeLabel), 'Não alocado'];
-  const vals = [...budgeted, unalloc];
-  const colors = [...types.map(typeColor), '#e5e7eb'];
-  const pieEl = document.getElementById('budget-pie-sub');
-  if (pieEl) pieEl.textContent = unalloc > 0 ? fmt(unalloc) + ' livre' : '100% alocado';
-  charts['budget-pie'] = new Chart(ctx.getContext('2d'), {
-    type: 'doughnut',
-    data: {
-      labels,
-      datasets: [{ data: vals, backgroundColor: colors, borderWidth: 2, borderColor: '#fff', hoverOffset: 4 }]
-    },
-    options: {
-      responsive: true, maintainAspectRatio: false, cutout: '58%',
-      plugins: {
-        legend: { position: 'bottom', labels: { font: { family: 'Figtree', size: 10 }, boxWidth: 10, padding: 8, color: '#6b6b66' } },
-        tooltip: { callbacks: { label: ctx => {
-          const pct = inc > 0 ? Math.round(ctx.parsed/inc*100) : 0;
-          return ` ${ctx.label}: ${fmt(ctx.parsed)} (${pct}%)`;
-        }}}
-      }
-    }
-  });
-}
-

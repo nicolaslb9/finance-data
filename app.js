@@ -47,7 +47,7 @@ let savings = { wallets: [], goals: [] };
 const DATA_REPO = 'finance-data-private';
 let cfg = {user:location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] : '',repo:DATA_REPO,token:''};
 
-const APP_VERSION = '2026-12-v99'; // bump to force localStorage refresh
+const APP_VERSION = '2026-12-v100'; // bump to force localStorage refresh
 
 function init() {
   // Block all cloud saves until the initial GitHub load finishes (anti data-loss guard)
@@ -111,8 +111,8 @@ function fmt(n) { return '$'+Math.abs(Math.round(n)).toLocaleString('en-CA'); }
 function fmtSigned(n) { return (n<0?'-':'')+fmt(n); }
 function clamp(v,a,b) { return Math.max(a,Math.min(b,v)); }
 function typeLabel(t) { return {fixed:'Fixo',debt:'Dívida',needs:'Necessidade',wants:'Desejo',savings:'Savings',provision:'Provisões'}[t]||t; }
-function typeColor(t) { return {fixed:'#94a3b8',debt:'#ef4444',needs:'#22c55e',wants:'#3b82f6',savings:'#8b5cf6',provision:'#f59e0b'}[t]||'#94a3b8'; }
-function typeLightColor(t) { return {fixed:'#f8fafc',debt:'#fef2f2',needs:'#f0fdf4',wants:'#eff6ff',savings:'#f5f3ff',provision:'#fffbeb'}[t]||'#f8fafc'; }
+function typeColor(t) { return {fixed:'#b4bdcf',debt:'#e3a99b',needs:'#a9ccb1',wants:'#a9c1e4',savings:'#c3b5e0',provision:'#e3cb92'}[t]||'#b4bdcf'; }
+function typeLightColor(t) { return {fixed:'#eef0f5',debt:'#faeeeb',needs:'#edf5ef',wants:'#edf2fa',savings:'#f3f0f9',provision:'#faf5e8'}[t]||'#eef0f5'; }
 
 function getTx(id) { return md().transactions.find(x=>x.id===id); }
 function removeTx(id) {
@@ -129,7 +129,6 @@ function showTab(name) {
   const tabs = ['overview','budget','transactions','savings','provisions','settings'];
   document.getElementById('section-'+name).classList.add('active');
   document.querySelectorAll('.nav-item')[tabs.indexOf(name)].classList.add('active');
-  if (name==='budget') { renderBudgetOverview(); }
   if (name==='provisions') { renderProvisions(); }
   if (name==='savings') { renderRecommendations(); renderRetirementProjection(); }
   if (name==='settings') { loadCfgUI(); }
@@ -218,15 +217,11 @@ function buildWeeklyReport() {
   if (over.some(c=>c.type==='wants')) todo.push('Segurar os desejos que já estouraram até virar o mês.');
   if (inc-bud >= 1) todo.push(`Dar um destino aos ${fmt(inc-bud)} ainda não alocados.`);
   if (bud > inc) todo.push(`Cortar ${fmt(bud-inc)} do orçamento, que está acima da renda.`);
-  const box = (title, items, bg, c) => `<div style="background:${bg};border-radius:10px;padding:14px 16px;border-left:3px solid ${c}">
-    <div style="font-size:12px;font-weight:700;color:${c};margin-bottom:6px">${title}</div>
-    <ul style="font-size:13px;color:#374151;line-height:1.8;padding-left:16px;margin:0">${items.map(i=>`<li>${i}</li>`).join('')}</ul></div>`;
-  return `<div style="display:flex;flex-direction:column;gap:12px">
-    ${pos.length?box('✅ Pontos positivos',pos,'#f0fdf4','#15803d'):''}
-    ${box('⚠️ Atenção',att.length?att:['Nenhuma categoria estourada.'],'#fef2f2','#dc2626')}
-    ${todo.length?box('💡 Próximos passos',todo,'#eff6ff','#1e40af'):''}
-    <div style="padding:12px 16px;border:1px solid #e5e7eb;border-radius:10px;font-size:13px">📊 Gasto nos últimos 7 dias: <strong style="font-family:'Figtree',monospace">${fmt(week)}</strong> <span style="color:#6b7280">(inclui savings e contas fixas)</span></div>
-  </div>`;
+  const box = (title, items) => `<div class="rep"><h4>${title}</h4><ul>${items.map(i=>`<li>${i}</li>`).join('')}</ul></div>`;
+  return `${pos.length?box('Pontos positivos',pos):''}
+    ${box('Atenção',att.length?att:['Nenhuma categoria estourada.'])}
+    ${todo.length?box('Próximos passos',todo):''}
+    <p class="hint">Gasto nos últimos 7 dias: <strong>${fmt(week)}</strong>, incluindo savings e contas fixas.</p>`;
 }
 
 function scheduleWeeklyNotification() {

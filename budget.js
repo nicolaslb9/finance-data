@@ -9,7 +9,7 @@ function getBudget(id) { return md().budget.find(x=>x.id===id); }
 function removeBudget(id) { const b=getBudget(id);
   const n = md().transactions.filter(t=>t.cat===id).length;
   if (n) { alert(`"${b?b.name:''}" tem ${n} gasto(s) neste mês (${fmt(spentForCat(id))}). Mude a categoria deles ou apague-os antes, senão eles somem dos totais.`); return; }
-  if(!confirm(`Remover a categoria "${b?b.name:''}"?`)) return; md().budget = md().budget.filter(x=>x.id!==id); render(); renderBudgetOverview(); autoSave(); }
+  if(!confirm(`Remover a categoria "${b?b.name:''}"?`)) return; md().budget = md().budget.filter(x=>x.id!==id); render(); autoSave(); }
 function addBudgetItem() {
   // Ask for the name first — no manual rename step needed
   const name = prompt('Nome da nova categoria (pode usar emoji):', '');
@@ -17,7 +17,7 @@ function addBudgetItem() {
   const finalName = name.trim() || 'Nova categoria';
 
   md().budget.push({id:newUid(), name:finalName, type:'needs', budget:0});
-  render(); renderBudgetOverview(); autoSave();
+  render(); autoSave();
 }
 
 function renameBudget(id) {

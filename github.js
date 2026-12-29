@@ -259,7 +259,7 @@ document.addEventListener('visibilitychange', refreshFromCloud);
 window.addEventListener('online', refreshFromCloud);
 
 function generateWeeklyReport() {
-  const reportObj = { html: buildWeeklyReport(), week: getWeekLabel() + ' · ' + monthShort(currentMonth), generatedAt: new Date().toISOString(), local: true };
+  const reportObj = { html: buildWeeklyReport(), week: getWeekLabel() + ' · ' + monthShort(currentMonth), generatedAt: new Date().toISOString(), local: true, v: 2 };
   localStorage.setItem('finance_weekly_report', JSON.stringify(reportObj));
   renderWeeklyReport(reportObj);
 }
@@ -267,7 +267,7 @@ function generateWeeklyReport() {
 function loadWeeklyReport() {
   try {
     const r = JSON.parse(localStorage.getItem('finance_weekly_report'));
-    if (r && r.local) renderWeeklyReport(r);
+    if (r && r.v === 2) renderWeeklyReport(r);
   } catch(e) {}
 }
 
