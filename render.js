@@ -6,11 +6,10 @@ function render() {
   try { renderNetWorth(); } catch(e){}
   try { renderRegisteredRoom(); } catch(e){}
   try { renderMonthComparison(); } catch(e){}
-  renderMetrics();
+  renderOverview();
   renderDonutChart();
   renderBars();
   renderCatChart();
-  renderAlerts();
   renderHistory();
   renderIncomeList();
   renderBudgetList();
@@ -24,53 +23,6 @@ function render() {
   renderGoals();
   renderRecommendations();
   renderRetirementProjection();
-}
-
-function renderMetrics() {
-  const inc = totalIncome();
-  const spAll = md().budget.reduce((s,b)=>s+spentForCat(b.id),0);
-  const budAll = md().budget.reduce((s,b)=>s+(+b.budget||0),0);
-  const availBase = (md().availableStart != null) ? (+md().availableStart||0) : inc;
-  const left = availBase - spAll;
-  const svBud = totalByType('savings');
-  const pctSpent = budAll > 0 ? Math.round(spAll/budAll*100) : 0;
-  document.getElementById('metrics').innerHTML = `
-    <div class="metric">
-      <div class="lbl">Renda</div>
-      <div class="val" style="color:var(--green)">${fmt(inc)}</div>
-      <div class="sub">${md().income.length} fontes</div>
-    </div>
-    <div class="metric">
-      <div class="lbl">Total gasto</div>
-      <div class="val">${fmt(spAll)}</div>
-      <div class="sub">${pctSpent}% do orçado</div>
-    </div>
-    <div class="metric">
-      <div class="lbl">Disponível</div>
-      <div class="val" style="color:${left>=0?'var(--green)':'var(--red)'}">${fmtSigned(left)}</div>
-      <div class="sub">${md().availableStart != null ? `de ${fmt(md().availableNow != null ? +md().availableNow : availBase)} disponível` : (left>=0?'dentro do limite':'acima do limite')}</div>
-    </div>
-    <div class="metric">
-      <div class="lbl">Savings / mês</div>
-      <div class="val" style="color:#7c3aed">${fmt(svBud)}</div>
-      <div class="sub">meta mensal</div>
-    </div>
-  `;
-}
-
-function renderAlerts() {
-  const over = md().budget.filter(b => spentForCat(b.id) > (+b.budget||0) && b.budget > 0);
-  let h = '';
-  if (over.length) {
-    over.forEach(b => { const ex = spentForCat(b.id) - b.budget; h += `<div class="alert alert-over">⚠ <strong>${esc(b.name)}</strong> ultrapassou em ${fmt(ex)}</div>`; });
-  } else {
-    h = '<div class="alert alert-ok">✓ Tudo dentro do orçamento!</div>';
-  }
-  const unalloc = totalIncome() - md().budget.reduce((s,b)=>s+(+b.budget||0),0);
-  if (unalloc > 0) h += `<div class="alert alert-info">💰 ${fmt(unalloc)} ainda não alocados</div>`;
-  const pct = totalIncome() > 0 ? spentByType('savings')/totalIncome()*100 : 0;
-  if (pct > 0) h += `<div class="alert" style="background:var(--purple-light);border-color:#ddd6fe;color:var(--purple)">✦ ${Math.round(pct)}% da renda em savings</div>`;
-  document.getElementById('alerts').innerHTML = h;
 }
 
 function renderIncomeList() {

@@ -124,7 +124,7 @@ function openQuickAdd(opts = {}) {
   const $ = id => document.getElementById(id);
   qa = { id: tx?tx.id:null, fromMk: currentMonth, mk: currentMonth, cat: tx?tx.cat:(opts.cat||null), catAuto: !tx && !opts.cat, dupOk: false, hist: qaHistory() };
   $('qa-title').textContent = tx ? 'Editar gasto' : 'Novo gasto';
-  $('qa-amount').value = tx && +tx.amount ? String(tx.amount) : '';
+  $('qa-amount').value = tx ? (+tx.amount ? String(tx.amount) : '') : (opts.amount ? String(opts.amount) : '');
   $('qa-desc').value = tx ? tx.desc||'' : '';
   $('qa-date').value = tx ? tx.date : localToday();
   $('qa-delete').hidden = !tx; $('qa-more').hidden = !!tx;

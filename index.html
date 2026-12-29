@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap" rel="stylesheet">
 <script src="/finance-data/chart.umd.js"></script>
-<link rel="stylesheet" href="/finance-data/styles.css?v=2026-12-v96">
+<link rel="stylesheet" href="/finance-data/styles.css?v=2026-12-v97">
 
 </head>
 <body>
@@ -65,55 +65,55 @@
   <div class="page-header">
     <div>
       <h2>Visão Geral</h2>
-      <p>Resumo financeiro do mês</p>
+      <p>Como estamos neste mês</p>
     </div>
     <div style="display:flex;gap:8px;align-items:center">
       <div id="mobile-sync-badge" title="Status GitHub" style="cursor:pointer" onclick="showTab('settings')"></div>
       <select id="month-sel" class="month-selector" onchange="changeMonth(this)">
       </select>
       <button class="btn btn-sm btn-primary qa-desk" onclick="openQuickAdd()" title="Atalho: tecla N">+ Gasto</button>
-      <button class="btn btn-sm" onclick="saveToGithub()">
+      <button class="btn btn-sm qa-desk" onclick="saveToGithub()">
         <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8 1v10M4 7l4 4 4-4M2 14h12"/></svg>
         Salvar
       </button>
     </div>
   </div>
-  <div class="metrics" id="metrics"></div>
-
-  <!-- #1 PATRIMÔNIO LÍQUIDO -->
-  <div id="networth-card"></div>
-
-  <!-- #3 ESPAÇO REGISTRADO TFSA/RRSP -->
-  <div id="registered-room-card"></div>
-
-  <!-- #5 COMPARAÇÃO MÊS A MÊS -->
-  <div id="month-comparison-card"></div>
-
-  <div class="grid2" style="margin-bottom:16px">
-    <div class="card">
-      <div class="card-header"><h3>Gastos por tipo</h3><span class="sub" id="donut-total"></span></div>
-      <div class="chart-wrap" style="height:200px"><canvas id="chart-donut"></canvas></div>
+  <div class="ov-top">
+    <div>
+      <div id="ov-hero" class="card"></div>
+      <div id="ov-attention" class="card"></div>
     </div>
-    <div class="card">
-      <div class="card-header"><h3>Orçado vs gasto</h3></div>
-      <div id="bars"></div>
-    </div>
-  </div>
-  <div class="grid2">
-    <div class="card">
-      <div class="card-header"><h3>Gastos por categoria</h3></div>
-      <div class="chart-wrap" style="height:220px"><canvas id="chart-cats"></canvas></div>
-    </div>
-    <div class="card">
-      <div class="card-header"><h3>Alertas</h3></div>
-      <div id="alerts"></div>
-    </div>
+    <div id="ov-bills" class="card"></div>
   </div>
 
-  <!-- WEEKLY REPORT -->
-  <div class="card" id="weekly-report-card" style="margin-top:4px">
+  <!-- ANALISES: abrem com um toque -->
+  <h3 class="ov-title">Mais detalhes</h3>
+  <details class="ov-block" id="blk-charts"><summary>Para onde foi o dinheiro</summary>
+    <div class="grid2">
+      <div>
+        <div class="card-header"><h3>Gastos por tipo</h3><span class="sub" id="donut-total"></span></div>
+        <div class="chart-wrap" style="height:200px"><canvas id="chart-donut"></canvas></div>
+      </div>
+      <div>
+        <div class="card-header"><h3>Orçado vs gasto</h3></div>
+        <div id="bars"></div>
+      </div>
+    </div>
+    <div class="card-header" style="margin-top:20px"><h3>Gastos por categoria</h3></div>
+    <div class="chart-wrap" style="height:220px"><canvas id="chart-cats"></canvas></div>
+  </details>
+  <details class="ov-block" id="blk-history"><summary>Comparar meses</summary>
+    <div id="month-comparison-card"></div>
+    <div class="card-header"><h3>Histórico por categoria</h3></div>
+    <div id="history-trend"></div>
+  </details>
+  <details class="ov-block" id="blk-networth"><summary>Patrimônio <span class="sub" id="sum-networth"></span></summary>
+    <div id="networth-card"></div>
+    <div id="registered-room-card"></div>
+  </details>
+  <details class="ov-block" id="blk-report"><summary>Relatório semanal</summary>
     <div class="card-header">
-      <h3>📋 Relatório Semanal</h3>
+      <span></span>
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
         <span id="report-date-label" style="font-size:11px;color:var(--text3)"></span>
         <button class="btn btn-sm" onclick="generateWeeklyReport()" id="report-gen-btn">Gerar agora</button>
@@ -131,16 +131,7 @@
         Calculando…
       </div>
     </div>
-  </div>
-
-  <!-- Histórico mês a mês -->
-  <div class="card" style="margin-top:16px">
-    <div class="card-header">
-      <h3>📊 Histórico por categoria</h3>
-      <span class="sub" style="font-size:11px">últimos meses</span>
-    </div>
-    <div id="history-trend" style="margin-top:8px"></div>
-  </div>
+  </details>
 </div>
 
 <!-- BUDGET -->
@@ -343,14 +334,16 @@
 
 <button type="button" id="mobile-fab" onclick="openQuickAdd()" aria-label="Adicionar gasto">+</button>
 
-<script src="/finance-data/app.js?v=2026-12-v96"></script>
-<script src="/finance-data/charts.js?v=2026-12-v96"></script>
-<script src="/finance-data/github.js?v=2026-12-v96"></script>
-<script src="/finance-data/budget.js?v=2026-12-v96"></script>
-<script src="/finance-data/savings.js?v=2026-12-v96"></script>
-<script src="/finance-data/sinking.js?v=2026-12-v96"></script>
-<script src="/finance-data/quickadd.js?v=2026-12-v96"></script>
-<script src="/finance-data/render.js?v=2026-12-v96"></script>
+<script src="/finance-data/app.js?v=2026-12-v97"></script>
+<script src="/finance-data/charts.js?v=2026-12-v97"></script>
+<script src="/finance-data/github.js?v=2026-12-v97"></script>
+<script src="/finance-data/budget.js?v=2026-12-v97"></script>
+<script src="/finance-data/savings.js?v=2026-12-v97"></script>
+<script src="/finance-data/sinking.js?v=2026-12-v97"></script>
+<script src="/finance-data/quickadd.js?v=2026-12-v97"></script>
+<script src="/finance-data/bills.js?v=2026-12-v97"></script>
+<script src="/finance-data/overview.js?v=2026-12-v97"></script>
+<script src="/finance-data/render.js?v=2026-12-v97"></script>
 <script>
 // Bootstrap — runs after all modules are loaded
 init();
